@@ -90,13 +90,13 @@ const NAV = [
 
 function NavList({ pathname, onNavigate }) {
   return (
-    <nav className="flex flex-1 flex-col gap-6 overflow-y-auto neo-scroll px-1 py-2">
+    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto neo-scroll px-1 py-2">
       {NAV.map((section) => (
         <div key={section.group}>
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--neo-ink-soft)]/70">
             {section.group}
           </p>
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {section.items.map((item) => {
               const active = item.to === "/" ? pathname === "/" : pathname === item.to || pathname.startsWith(`${item.to}/`);
               const Icon = item.icon;
@@ -106,7 +106,7 @@ function NavList({ pathname, onNavigate }) {
                     to={item.to}
                     onClick={onNavigate}
                     className={cn(
-                      "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                      "group flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium transition-all duration-200",
                       active
                         ? "neo-inset text-[color:var(--neo-accent)]"
                         : "text-[color:var(--neo-ink-soft)] hover:bg-white/45 hover:text-[color:var(--neo-ink)]"
@@ -148,7 +148,7 @@ export default function AppShell({ children }) {
   return (
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-[268px] shrink-0 flex-col gap-6 px-5 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-6 px-5 py-6 md:flex lg:w-[268px]">
         <Brand />
         <NavList pathname={pathname} />
         <div className="neo-panel-sm mt-auto flex items-center gap-3 p-3">
@@ -166,7 +166,7 @@ export default function AppShell({ children }) {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/40 bg-[color:var(--neo-bg)]/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/40 bg-[color:var(--neo-bg)]/85 px-4 py-3 backdrop-blur-xl md:hidden">
         <Brand />
         <button type="button" onClick={() => setOpen(true)} className="neo-btn h-10 w-10" aria-label="Open menu">
           <Menu className="h-4 w-4" />
@@ -175,7 +175,7 @@ export default function AppShell({ children }) {
 
       {/* Mobile drawer */}
       {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-[#1c2333]/25 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[320px] flex-col gap-6 bg-[color:var(--neo-bg)] px-5 py-6 shadow-2xl">
             <div className="flex items-center justify-between">

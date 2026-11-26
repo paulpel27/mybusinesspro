@@ -8,6 +8,7 @@ import Stat from "@/components/neo/Stat";
 import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import Loading from "@/components/neo/Loading";
 import EmptyState from "@/components/neo/EmptyState";
+import ModulesGrid from "@/components/ModulesGrid";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth, fullName, initialsOf, monthShort } from "@/lib/format";
 
@@ -64,6 +65,10 @@ function Dashboard() {
           tone={openApprovals ? "warn" : "ok"}
         />
       </div>
+
+      <Section title="Modules" description="Every part of the workspace, one click away.">
+        <ModulesGrid />
+      </Section>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Section title="Employer cost trend" description="Gross wages plus employer pension and social premiums." className="xl:col-span-2">
