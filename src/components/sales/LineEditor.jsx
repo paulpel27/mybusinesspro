@@ -2,6 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Input, Select } from "@/components/neo/Inputs";
 import { formatEUR } from "@/lib/format";
 import { VAT_CODES, documentTotals } from "@/lib/accounting";
+import { vatCodeForItem } from "@/lib/vat";
 
 export const emptyLine = (defaultAccount = "3000") => ({
   itemId: "",
@@ -28,7 +29,8 @@ export default function LineEditor({ lines, onChange, items = [], defaultAccount
       itemId,
       description: item.name,
       price: item.price,
-      vatCode: item.vatCode || "21",
+      // The item category decides the Dutch VAT rate on the line.
+      vatCode: vatCodeForItem(item),
       accountCode: item.accountCode || defaultAccount,
     });
   };
@@ -37,6 +39,8 @@ export default function LineEditor({ lines, onChange, items = [], defaultAccount
     <div className="space-y-2">
       {lines.map((line, index) => {
         const lineTotal = (Number(line.quantity) || 0) * (Number(line.price) || 0);
+        const lineCode = VAT_CODES[line.vatCode];
+        const lineVat = lineCode && lineCode.kind !== "reverse" ? (lineTotal * lineCode.rate) / 100 : 0;
         return (
           <div key={index} className="rounded-2xl neo-inset-sm p-2.5">
             <div className="flex items-center gap-2">
@@ -96,6 +100,10 @@ export default function LineEditor({ lines, onChange, items = [], defaultAccount
               <span className="col-span-3 self-center text-right text-xs font-semibold tnum text-[color:var(--neo-ink)]">
                 {formatEUR(lineTotal, 2)}
               </span>
+            </div>
+            <div className="mt-1 flex items-center justify-end gap-3 text-[10px] text-[color:var(--neo-ink-soft)]">
+              <span>{lineCode ? lineCode.label : "No VAT"}</span>
+              <span className="tnum">VAT {formatEUR(lineVat, 2)}</span>
             </div>
           </div>
         );

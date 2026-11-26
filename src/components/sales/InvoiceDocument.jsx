@@ -3,7 +3,8 @@ import { Download } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
-import { VAT_CODES, documentTotals, round2 } from "@/lib/accounting";
+import { VAT_CODES, documentTotals } from "@/lib/accounting";
+import { vatBreakdown } from "@/lib/vat";
 
 export default function InvoiceDocument({ open, onOpenChange, invoice }) {
   const { settings } = useData();
@@ -13,15 +14,7 @@ export default function InvoiceDocument({ open, onOpenChange, invoice }) {
   if (!invoice) return null;
 
   const totals = documentTotals(invoice);
-  const vatGroups = totals.lines.reduce((acc, line) => {
-    const code = VAT_CODES[line.vatCode];
-    if (!code || !code.rate || code.kind === "reverse") return acc;
-    const current = acc.get(code.label) || { label: code.label, base: 0, vat: 0 };
-    current.base = round2(current.base + line.net);
-    current.vat = round2(current.vat + (line.net * code.rate) / 100);
-    acc.set(code.label, current);
-    return acc;
-  }, new Map());
+  const vatGroups = vatBreakdown(totals.lines);
 
   const downloadPdf = async () => {
     if (!documentRef.current) return;
@@ -122,14 +115,20 @@ export default function InvoiceDocument({ open, onOpenChange, invoice }) {
                 <span className="text-[#6d788c]">Net</span>
                 <span className="tnum">{formatEUR(totals.net, 2)}</span>
               </div>
-              {[...vatGroups.values()].map((group) => (
+              {vatGroups.map((group) => (
                 <div key={group.label} className="flex justify-between">
-                  <span className="text-[#6d788c]">VAT {group.label}</span>
+                  <span className="text-[#6d788c]">
+                    VAT {group.rate}% <span className="text-[#9aa4b6]">over {formatEUR(group.base, 2)}</span>
+                  </span>
                   <span className="tnum">{formatEUR(group.vat, 2)}</span>
                 </div>
               ))}
-              <div className="mt-1 flex justify-between border-t border-[#e2e7ef] pt-1 text-sm font-semibold">
-                <span>Total</span>
+              <div className="mt-1 flex justify-between rounded-lg bg-[#f2f5fa] px-2 py-1.5 font-semibold text-[#2a3244]">
+                <span>VAT total (BTW)</span>
+                <span className="tnum">{formatEUR(totals.vat, 2)}</span>
+              </div>
+              <div className="flex justify-between border-t border-[#e2e7ef] pt-1.5 text-sm font-semibold">
+                <span>Total incl. VAT</span>
                 <span className="tnum">{formatEUR(totals.total, 2)}</span>
               </div>
             </div>

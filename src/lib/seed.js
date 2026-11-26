@@ -225,6 +225,7 @@ const SALES_ITEMS = [
     price: 11500,
     vatCode: "21",
     accountCode: "3000",
+    vatCategory: "standard",
     priceHistory: [{ date: "2026-01-01", price: 11500 }],
   },
   {
@@ -236,6 +237,7 @@ const SALES_ITEMS = [
     price: 145,
     vatCode: "21",
     accountCode: "3000",
+    vatCategory: "standard",
     priceHistory: [{ date: "2026-01-01", price: 145 }],
   },
   {
@@ -247,6 +249,7 @@ const SALES_ITEMS = [
     price: 85,
     vatCode: "21",
     accountCode: "3000",
+    vatCategory: "standard",
     priceHistory: [{ date: "2026-01-01", price: 85 }],
   },
   {
@@ -258,6 +261,7 @@ const SALES_ITEMS = [
     price: 1250,
     vatCode: "21",
     accountCode: "3000",
+    vatCategory: "standard",
     priceHistory: [{ date: "2026-01-01", price: 1250 }],
   },
 ];

@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/neo/Inputs";
 import { useData } from "@/lib/DataContext";
-import { VAT_CODES, todayIso } from "@/lib/accounting";
+import { todayIso } from "@/lib/accounting";
 import { UNITS } from "@/lib/sales";
+import { VAT_CATEGORIES, DEFAULT_VAT_CATEGORY, categoryFromVatCode } from "@/lib/vat";
 
 export default function ItemDialog({ open, onOpenChange, record, items }) {
   const { ledgerAccounts, save } = useData();
-  const [form, setForm] = useState({ code: "", name: "", description: "", unit: "hour", price: "", vatCode: "21", accountCode: "3000" });
+  const [form, setForm] = useState({ code: "", name: "", description: "", unit: "hour", price: "", vatCategory: DEFAULT_VAT_CATEGORY, accountCode: "3000" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -21,7 +22,7 @@ export default function ItemDialog({ open, onOpenChange, record, items }) {
         description: record.description || "",
         unit: record.unit || "hour",
         price: String(record.price ?? ""),
-        vatCode: record.vatCode || "21",
+        vatCategory: categoryFromVatCode(record.vatCode),
         accountCode: record.accountCode || "3000",
       });
       return;
@@ -36,7 +37,7 @@ export default function ItemDialog({ open, onOpenChange, record, items }) {
       description: "",
       unit: "hour",
       price: "",
-      vatCode: "21",
+      vatCategory: DEFAULT_VAT_CATEGORY,
       accountCode: "3000",
     });
   }, [open, record, items]);
@@ -69,6 +70,7 @@ export default function ItemDialog({ open, onOpenChange, record, items }) {
         ...form,
         code: form.code.trim(),
         name: form.name.trim(),
+        vatCode: VAT_CATEGORIES[form.vatCategory].vatCode,
         price,
         priceHistory: changed ? [...history, { date: todayIso(), price }] : history,
       });
@@ -84,7 +86,7 @@ export default function ItemDialog({ open, onOpenChange, record, items }) {
         <DialogHeader>
           <DialogTitle className="font-heading text-xl">{record ? "Edit sales item" : "New sales item"}</DialogTitle>
           <DialogDescription className="text-xs text-[color:var(--neo-ink-soft)]">
-            Items carry the price, VAT code and revenue account that invoices and contracts reuse.
+            Items carry the price, VAT category and revenue account that invoices and contracts reuse.
           </DialogDescription>
         </DialogHeader>
 
@@ -111,9 +113,9 @@ export default function ItemDialog({ open, onOpenChange, record, items }) {
             <Field label="Price per unit">
               <Input type="number" step="0.01" min="0" value={form.price} onChange={set("price")} required />
             </Field>
-            <Field label="VAT code">
-              <Select value={form.vatCode} onChange={set("vatCode")}>
-                {Object.entries(VAT_CODES).map(([value, meta]) => (
+            <Field label="VAT category" hint={VAT_CATEGORIES[form.vatCategory]?.hint}>
+              <Select value={form.vatCategory} onChange={set("vatCategory")}>
+                {Object.entries(VAT_CATEGORIES).map(([value, meta]) => (
                   <option key={value} value={value}>
                     {meta.label}
                   </option>

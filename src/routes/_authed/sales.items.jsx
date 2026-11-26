@@ -10,7 +10,8 @@ import Loading from "@/components/neo/Loading";
 import ItemDialog from "@/components/sales/ItemDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
-import { VAT_CODES, todayIso } from "@/lib/accounting";
+import { todayIso } from "@/lib/accounting";
+import { VAT_CATEGORIES, categoryOf } from "@/lib/vat";
 import { UNITS, revenueByItem } from "@/lib/sales";
 
 export const Route = createFileRoute("/_authed/sales/items")({ component: SalesItemsPage });
@@ -94,7 +95,7 @@ function SalesItemsPage() {
                       <td className="py-2.5 text-[11px] text-[color:var(--neo-ink-soft)]">{UNITS[item.unit] || item.unit}</td>
                       <td className="py-2.5 text-right font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(item.price, 2)}</td>
                       <td className="py-2.5">
-                        <Badge tone="neutral">{VAT_CODES[item.vatCode]?.label || "—"}</Badge>
+                        <Badge tone="neutral">{VAT_CATEGORIES[categoryOf(item)].label}</Badge>
                       </td>
                       <td className="py-2.5 text-[11px] text-[color:var(--neo-ink-soft)]">
                         {item.accountCode} · {accountName(item.accountCode)}
