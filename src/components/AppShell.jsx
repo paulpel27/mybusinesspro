@@ -9,11 +9,11 @@ import {
   ClipboardList,
   Clock,
   FileText,
+  HardDrive,
   HeartPulse,
   Landmark,
   LayoutDashboard,
   Library,
-  LogOut,
   Menu,
   Package,
   Percent,
@@ -28,9 +28,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
-import { initialsOf } from "@/lib/format";
 
 const NAV = [
   {
@@ -143,9 +141,7 @@ function Brand() {
 
 export default function AppShell({ children }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
-  const displayName = user?.full_name || user?.email || "Signed in";
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -154,16 +150,13 @@ export default function AppShell({ children }) {
         <Brand />
         <NavList pathname={pathname} />
         <div className="neo-panel-sm mt-auto flex items-center gap-3 p-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full neo-inset-sm text-[11px] font-semibold text-[color:var(--neo-ink)]">
-            {initialsOf({ firstName: displayName.split(" ")[0], lastName: displayName.split(" ")[1] || "" })}
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full neo-inset-sm text-[color:var(--neo-accent)]">
+            <HardDrive className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[color:var(--neo-ink)]">{displayName}</p>
-            <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">Administrator</p>
+            <p className="truncate text-xs font-semibold text-[color:var(--neo-ink)]">Local workspace</p>
+            <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">Stored on this device</p>
           </div>
-          <button type="button" onClick={() => logout()} className="neo-btn h-8 w-8" aria-label="Sign out">
-            <LogOut className="h-3.5 w-3.5" />
-          </button>
         </div>
       </aside>
 
@@ -187,9 +180,6 @@ export default function AppShell({ children }) {
               </button>
             </div>
             <NavList pathname={pathname} onNavigate={() => setOpen(false)} />
-            <button type="button" onClick={() => logout()} className="neo-btn w-full px-4 py-3 text-sm font-semibold">
-              <LogOut className="h-4 w-4" /> Sign out
-            </button>
           </div>
         </div>
       ) : null}

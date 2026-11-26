@@ -1,16 +1,15 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
 import AppShell from "@/components/AppShell";
 import { DataProvider } from "@/lib/DataContext";
 
+// No sign-in: every record lives in this browser's IndexedDB, so the app opens
+// straight into the workspace.
 export const Route = createFileRoute("/_authed")({
   ssr: false,
-  beforeLoad: requireSignedIn,
-  errorComponent: AuthGateError,
-  component: AuthedLayout,
+  component: WorkspaceLayout,
 });
 
-function AuthedLayout() {
+function WorkspaceLayout() {
   return (
     <DataProvider>
       <AppShell>
