@@ -1,7 +1,19 @@
 const DB_NAME = "mybusiness";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
-export const STORES = ["employees", "payrollRuns", "leaveRequests", "expenses", "absences", "journals", "activity", "settings"];
+export const STORES = [
+  "employees",
+  "payrollRuns",
+  "leaveRequests",
+  "expenses",
+  "absences",
+  "journals",
+  "ledgerAccounts",
+  "ledgerEntries",
+  "ledgerInvoices",
+  "activity",
+  "settings",
+];
 
 let dbPromise = null;
 

@@ -1,4 +1,11 @@
 import { DEFAULT_SETTINGS, buildJournalForRun, buildRun } from "@/lib/payroll";
+import {
+  CHART_OF_ACCOUNTS,
+  buildInvoiceEntries,
+  buildPayrollEntry,
+  entryTotals,
+  expandVatLines,
+} from "@/lib/accounting";
 import { getAll, put, STORES } from "@/lib/db";
 
 const EMPLOYEES = [
@@ -208,6 +215,164 @@ const ACTIVITY = [
   { id: "act-6", at: "2026-10-20T11:05:00Z", kind: "journal", text: "Wage journal for October 2026 posted" },
 ];
 
+const BILLING_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August"];
+
+const RECURRING_INVOICES = BILLING_MONTHS.map((month, index) => {
+  const mm = String(index + 1).padStart(2, "0");
+  return {
+    id: `inv-r${mm}`,
+    type: "sales",
+    number: `INV-2026-${String(index + 1).padStart(3, "0")}`,
+    contactName: "Kade Holding B.V.",
+    description: `Payroll outsourcing ${month}`,
+    date: `2026-${mm}-05`,
+    dueDate: `2026-${mm}-28`,
+    netAmount: 11500,
+    vatCode: "21",
+    accountCode: "3000",
+    status: "paid",
+    paidDate: `2026-${mm}-24`,
+  };
+});
+
+const INVOICES = [
+  ...RECURRING_INVOICES,
+  {
+    id: "inv-1",
+    type: "sales",
+    number: "INV-2026-010",
+    contactName: "Kade Holding B.V.",
+    description: "Payroll outsourcing September",
+    date: "2026-09-10",
+    dueDate: "2026-10-10",
+    netAmount: 6400,
+    vatCode: "21",
+    accountCode: "3000",
+    status: "paid",
+    paidDate: "2026-10-08",
+  },
+  {
+    id: "inv-2",
+    type: "sales",
+    number: "INV-2026-016",
+    contactName: "Meridian Group",
+    description: "HR advisory Q3",
+    date: "2026-10-20",
+    dueDate: "2026-11-19",
+    netAmount: 8500,
+    vatCode: "21",
+    accountCode: "3000",
+    status: "open",
+    paidDate: "",
+  },
+  {
+    id: "inv-3",
+    type: "sales",
+    number: "INV-2026-014",
+    contactName: "Northwind Retail",
+    description: "Consultancy October",
+    date: "2026-10-05",
+    dueDate: "2026-11-04",
+    netAmount: 12000,
+    vatCode: "21",
+    accountCode: "3000",
+    status: "open",
+    paidDate: "",
+  },
+  {
+    id: "inv-4",
+    type: "purchase",
+    number: "PUR-2026-041",
+    contactName: "Accountancy Van Dijk",
+    description: "Accountancy fees Q3",
+    date: "2026-09-28",
+    dueDate: "2026-10-28",
+    netAmount: 1450,
+    vatCode: "21",
+    accountCode: "4600",
+    status: "paid",
+    paidDate: "2026-10-27",
+  },
+  {
+    id: "inv-5",
+    type: "purchase",
+    number: "PUR-2026-047",
+    contactName: "Cloudbase Hosting",
+    description: "Cloud hosting November",
+    date: "2026-11-02",
+    dueDate: "2026-12-02",
+    netAmount: 480,
+    vatCode: "21",
+    accountCode: "4600",
+    status: "open",
+    paidDate: "",
+  },
+  {
+    id: "inv-6",
+    type: "purchase",
+    number: "PUR-2026-044",
+    contactName: "Kantoorartikelen Jansen",
+    description: "Office supplies",
+    date: "2026-10-15",
+    dueDate: "2026-11-14",
+    netAmount: 320,
+    vatCode: "21",
+    accountCode: "4600",
+    status: "open",
+    paidDate: "",
+  },
+];
+
+const LEDGER_EXTRA = [
+  {
+    id: "led-1",
+    date: "2026-01-05",
+    journal: "memorial",
+    reference: "Opening balance",
+    description: "Share capital paid in",
+    lines: [
+      { account: "1100", description: "Bank", debit: 75000, credit: 0 },
+      { account: "2000", description: "Share capital", debit: 0, credit: 75000 },
+    ],
+  },
+  {
+    id: "led-2",
+    date: "2026-02-01",
+    journal: "memorial",
+    reference: "Rent Q1",
+    description: "Office rent January to March",
+    lines: [
+      { account: "4700", description: "Office rent Q1", debit: 3600, credit: 0, vatCode: "21" },
+      { account: "1100", description: "Bank", debit: 0, credit: 4356 },
+    ],
+  },
+  {
+    id: "led-3",
+    date: "2026-11-25",
+    journal: "bank",
+    reference: "Bank charges",
+    description: "Bank charges November",
+    lines: [
+      { account: "5000", description: "Bank charges", debit: 24, credit: 0 },
+      { account: "1100", description: "Bank", debit: 0, credit: 24 },
+    ],
+  },
+];
+
+function buildLedgerSeed(journals) {
+  const ledgerAccounts = CHART_OF_ACCOUNTS.map((account) => ({ ...account, id: `acc-${account.code}`, active: true }));
+  const ledgerInvoices = INVOICES.map((invoice) => ({ ...invoice }));
+  const ledgerEntries = [
+    ...LEDGER_EXTRA.map((entry) => {
+      const lines = expandVatLines(entry.lines);
+      return { ...entry, lines, status: "posted", sourceType: "manual", ...entryTotals(lines) };
+    }),
+    ...journals.slice(0, 2).map(buildPayrollEntry),
+    ...ledgerInvoices.flatMap(buildInvoiceEntries),
+  ];
+  return { ledgerAccounts, ledgerEntries, ledgerInvoices };
+}
+
 export function buildSeed() {
   const settings = { ...DEFAULT_SETTINGS, id: "company" };
   const employees = EMPLOYEES.map((employee) => ({ ...employee }));
@@ -232,6 +397,7 @@ export function buildSeed() {
     expenses: EXPENSES.map((row) => ({ ...row })),
     absences: ABSENCES.map((row) => ({ ...row })),
     journals,
+    ...buildLedgerSeed(journals),
     activity: ACTIVITY.map((row) => ({ ...row })),
     settings,
   };
@@ -247,10 +413,43 @@ async function topUpAbsences() {
   }
 }
 
+// Adds the chart of accounts and demo bookkeeping to a workspace seeded before accounting existed.
+async function topUpAccounting() {
+  const [accountRows, entryRows, invoiceRows, journalRows] = await Promise.all([
+    getAll("ledgerAccounts"),
+    getAll("ledgerEntries"),
+    getAll("ledgerInvoices"),
+    getAll("journals"),
+  ]);
+
+  if (accountRows.length === 0) {
+    for (const account of CHART_OF_ACCOUNTS) {
+      await put("ledgerAccounts", { ...account, id: `acc-${account.code}`, active: true });
+    }
+  }
+  if (entryRows.length > 0 || invoiceRows.length > 0) return;
+
+  for (const entry of LEDGER_EXTRA) {
+    const lines = expandVatLines(entry.lines);
+    await put("ledgerEntries", { ...entry, lines, status: "posted", sourceType: "manual", ...entryTotals(lines) });
+  }
+  const sorted = journalRows.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  for (const journal of sorted.slice(0, 2)) {
+    await put("ledgerEntries", buildPayrollEntry(journal));
+  }
+  for (const invoice of INVOICES) {
+    await put("ledgerInvoices", { ...invoice });
+    for (const entry of buildInvoiceEntries(invoice)) {
+      await put("ledgerEntries", entry);
+    }
+  }
+}
+
 export async function ensureSeeded() {
   const existing = await getAll("settings");
   if (existing && existing.length > 0) {
     await topUpAbsences();
+    await topUpAccounting();
     return false;
   }
   const seed = buildSeed();

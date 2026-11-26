@@ -11,6 +11,9 @@ const EMPTY = {
   expenses: [],
   absences: [],
   journals: [],
+  ledgerAccounts: [],
+  ledgerEntries: [],
+  ledgerInvoices: [],
   activity: [],
   settings: null,
 };
@@ -33,6 +36,9 @@ export function DataProvider({ children }) {
     next.expenses = next.expenses.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.absences = next.absences.sort((a, b) => String(b.firstDay || "").localeCompare(String(a.firstDay || "")));
     next.journals = next.journals.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.ledgerAccounts = next.ledgerAccounts.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+    next.ledgerEntries = next.ledgerEntries.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.ledgerInvoices = next.ledgerInvoices.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.activity = next.activity.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     setData(next);
     return next;
@@ -121,6 +127,9 @@ export function DataProvider({ children }) {
       expenses: data.expenses,
       absences: data.absences,
       journals: data.journals,
+      ledgerAccounts: data.ledgerAccounts,
+      ledgerEntries: data.ledgerEntries,
+      ledgerInvoices: data.ledgerInvoices,
       activity: data.activity,
       settings: data.settings,
       save,

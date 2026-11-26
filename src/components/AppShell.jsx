@@ -2,13 +2,19 @@ import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  Book,
   BookOpen,
   CalendarDays,
+  FileText,
   HeartPulse,
+  Landmark,
   LayoutDashboard,
+  Library,
   LogOut,
   Menu,
+  Percent,
   ReceiptText,
+  Scale,
   Settings as SettingsIcon,
   Users,
   Wallet,
@@ -36,6 +42,17 @@ const NAV = [
     items: [
       { to: "/payroll", label: "Payroll runs", icon: Wallet },
       { to: "/expenses", label: "Expenses", icon: ReceiptText },
+    ],
+  },
+  {
+    group: "Accounting",
+    items: [
+      { to: "/accounting", label: "Business monitor", icon: Landmark },
+      { to: "/accounting/accounts", label: "Chart of accounts", icon: Library },
+      { to: "/accounting/entries", label: "Journal entries", icon: Book },
+      { to: "/accounting/invoices", label: "Invoices", icon: FileText },
+      { to: "/accounting/vat", label: "VAT return", icon: Percent },
+      { to: "/accounting/reports", label: "Financial reports", icon: Scale },
     ],
   },
   {
