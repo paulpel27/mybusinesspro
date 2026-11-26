@@ -5,6 +5,7 @@ import {
   Book,
   BookOpen,
   CalendarDays,
+  CalendarRange,
   ClipboardList,
   Clock,
   FileText,
@@ -41,6 +42,7 @@ const NAV = [
     items: [
       { to: "/employees", label: "Employees", icon: Users },
       { to: "/leave", label: "Leave", icon: CalendarDays },
+      { to: "/calendar", label: "Team calendar", icon: CalendarRange },
       { to: "/absences", label: "Absence", icon: HeartPulse },
     ],
   },
