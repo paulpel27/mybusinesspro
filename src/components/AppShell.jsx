@@ -4,6 +4,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  HeartPulse,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ const NAV = [
     items: [
       { to: "/employees", label: "Employees", icon: Users },
       { to: "/leave", label: "Leave", icon: CalendarDays },
+      { to: "/absences", label: "Absence", icon: HeartPulse },
     ],
   },
   {

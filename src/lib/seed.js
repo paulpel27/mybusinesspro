@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, buildJournalForRun, buildRun } from "@/lib/payroll";
-import { put, STORES } from "@/lib/db";
+import { getAll, put, STORES } from "@/lib/db";
 
 const EMPLOYEES = [
   {
@@ -190,7 +190,16 @@ const EXPENSES = [
   { id: "exp-5", employeeId: "emp-6", date: "2026-10-19", category: "office", description: "Headset for support desk", amount: 89.95, vat: 15.61, status: "reimbursed", createdAt: "2026-10-19T11:05:00Z", decidedAt: "2026-10-21T09:30:00Z" },
 ];
 
+const ABSENCES = [
+  { id: "abs-1", employeeId: "emp-2", type: "sick", firstDay: "2026-11-09", expectedEnd: "2026-12-04", lastDay: "", percentage: 100, cause: "Burnout symptoms", notes: "Referred to the occupational health service.", createdAt: "2026-11-09T07:30:00Z" },
+  { id: "abs-2", employeeId: "emp-6", type: "accident", firstDay: "2026-10-05", expectedEnd: "2026-10-16", lastDay: "2026-10-14", percentage: 100, cause: "Cycling accident", notes: "", createdAt: "2026-10-05T08:10:00Z", recoveredAt: "2026-10-14T09:00:00Z" },
+  { id: "abs-3", employeeId: "emp-5", type: "sick", firstDay: "2026-06-08", expectedEnd: "2026-06-12", lastDay: "2026-06-11", percentage: 100, cause: "Flu", notes: "", createdAt: "2026-06-08T07:50:00Z", recoveredAt: "2026-06-11T08:00:00Z" },
+  { id: "abs-4", employeeId: "emp-3", type: "sick", firstDay: "2026-02-16", expectedEnd: "2026-02-20", lastDay: "2026-02-19", percentage: 50, cause: "Migraine", notes: "Returned part-time before full recovery.", createdAt: "2026-02-16T09:00:00Z", recoveredAt: "2026-02-19T16:00:00Z" },
+  { id: "abs-5", employeeId: "emp-4", type: "care", firstDay: "2026-09-21", expectedEnd: "2026-09-23", lastDay: "2026-09-23", percentage: 100, cause: "Caring for an ill child", notes: "", createdAt: "2026-09-21T08:00:00Z", recoveredAt: "2026-09-23T18:00:00Z" },
+];
+
 const ACTIVITY = [
+  { id: "act-0", at: "2026-11-09T07:30:00Z", kind: "absence", text: "Sickness reported for Jeroen Bakker" },
   { id: "act-1", at: "2026-11-24T09:12:00Z", kind: "payroll", text: "Payroll run for November 2026 calculated" },
   { id: "act-2", at: "2026-11-23T09:20:00Z", kind: "leave", text: "Milan Kuipers requested 1 day of special leave" },
   { id: "act-3", at: "2026-11-21T14:03:00Z", kind: "leave", text: "Amara Okafor requested vacation until 2 January" },
@@ -221,16 +230,29 @@ export function buildSeed() {
     payrollRuns,
     leaveRequests: LEAVE.map((row) => ({ ...row })),
     expenses: EXPENSES.map((row) => ({ ...row })),
+    absences: ABSENCES.map((row) => ({ ...row })),
     journals,
     activity: ACTIVITY.map((row) => ({ ...row })),
     settings,
   };
 }
 
+// Adds the absence demo cases to a workspace that was seeded before the module existed.
+async function topUpAbsences() {
+  const [absenceRows, employeeRows] = await Promise.all([getAll("absences"), getAll("employees")]);
+  if (absenceRows.length > 0) return;
+  if (!employeeRows.some((employee) => employee.id === "emp-1")) return;
+  for (const row of ABSENCES) {
+    await put("absences", { ...row });
+  }
+}
+
 export async function ensureSeeded() {
-  const { getAll } = await import("@/lib/db");
   const existing = await getAll("settings");
-  if (existing && existing.length > 0) return false;
+  if (existing && existing.length > 0) {
+    await topUpAbsences();
+    return false;
+  }
   const seed = buildSeed();
   await Promise.all(
     STORES.map(async (store) => {

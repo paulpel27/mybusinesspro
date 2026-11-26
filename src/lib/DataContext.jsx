@@ -9,6 +9,7 @@ const EMPTY = {
   payrollRuns: [],
   leaveRequests: [],
   expenses: [],
+  absences: [],
   journals: [],
   activity: [],
   settings: null,
@@ -30,6 +31,7 @@ export function DataProvider({ children }) {
     next.payrollRuns = next.payrollRuns.sort((a, b) => b.period.localeCompare(a.period));
     next.leaveRequests = next.leaveRequests.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
     next.expenses = next.expenses.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.absences = next.absences.sort((a, b) => String(b.firstDay || "").localeCompare(String(a.firstDay || "")));
     next.journals = next.journals.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.activity = next.activity.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     setData(next);
@@ -117,6 +119,7 @@ export function DataProvider({ children }) {
       payrollRuns: data.payrollRuns,
       leaveRequests: data.leaveRequests,
       expenses: data.expenses,
+      absences: data.absences,
       journals: data.journals,
       activity: data.activity,
       settings: data.settings,
