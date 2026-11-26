@@ -48,6 +48,7 @@ const NAV = [
     group: "Payroll",
     items: [
       { to: "/payroll", label: "Payroll runs", icon: Wallet },
+      { to: "/payroll/reports", label: "Payroll reports", icon: BarChart3 },
       { to: "/expenses", label: "Expenses", icon: ReceiptText },
     ],
   },
