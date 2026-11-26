@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "MyBusiness — HR & Payroll",
+  "short_name": "MyBusiness",
+  "description": "Offline-first HR and payroll workspace: employees, payroll runs, leave, expenses, sales and bookkeeping, stored on this device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#e8ecf3",
+  "theme_color": "#e8ecf3",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6b08826dddb1e99e893b2811/f86255f1bc9ba7ee12de21cb8698665e_generated_image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

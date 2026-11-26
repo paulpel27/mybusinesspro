@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-r
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
+import PwaRegister from "@/components/PwaRegister";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
@@ -19,8 +20,14 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "MyBusiness" },
     ],
-    // No icon link: the platform adds the app's logo when serving.
+    // Installable PWA: manifest, icons and the offline worker live in public/.
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      {
+        rel: "apple-touch-icon",
+        href: "https://media.base44.com/images/public/6b08826dddb1e99e893b2811/f86255f1bc9ba7ee12de21cb8698665e_generated_image.png",
+      },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -41,6 +48,7 @@ function RootComponent() {
     <>
       <Outlet />
       <Toaster />
+      <PwaRegister />
     </>
   );
 }
