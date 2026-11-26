@@ -11,6 +11,7 @@ import EmptyState from "@/components/neo/EmptyState";
 import ModulesGrid from "@/components/ModulesGrid";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth, fullName, initialsOf, monthShort } from "@/lib/format";
+import { RUN_STATUS_LABELS } from "@/lib/payroll";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
@@ -38,7 +39,7 @@ function Dashboard() {
         title="Payroll overview"
         description={
           current
-            ? `${formatMonth(current.period)} is ${current.status}. Pay date ${formatDate(current.payDate)}.`
+            ? `${formatMonth(current.period)} · ${RUN_STATUS_LABELS[current.status] || current.status}. Pay date ${formatDate(current.payDate)}.`
             : "No payroll run yet. Start one to calculate gross to net for your team."
         }
       >
@@ -139,7 +140,7 @@ function Dashboard() {
           title="Current payroll run"
           description={current ? `${formatMonth(current.period)} · ${current.employeeCount} payslips` : "No run created yet"}
           className="xl:col-span-2"
-          action={current ? <Badge tone={STATUS_TONES[current.status] || "neutral"}>{current.status}</Badge> : null}
+          action={current ? <Badge tone={STATUS_TONES[current.status] || "neutral"}>{RUN_STATUS_LABELS[current.status] || current.status}</Badge> : null}
         >
           {current ? (
             <>

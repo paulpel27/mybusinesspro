@@ -18,6 +18,7 @@ export const STATUS_TONES = {
   draft: "neutral",
   calculated: "accent",
   approved: "ok",
+  finalized: "ok",
   paid: "accent",
   pending: "warn",
   submitted: "warn",

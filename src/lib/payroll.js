@@ -121,6 +121,17 @@ export function calcPayslip(employee, settings, options = {}) {
   };
 }
 
+export const RUN_STATUS_LABELS = {
+  draft: "Draft",
+  pending: "Pending approval",
+  finalized: "Finalized",
+  paid: "Paid",
+};
+
+export function isRunLocked(run) {
+  return run?.status === "finalized" || run?.status === "paid";
+}
+
 export function buildRun({ period, employees, settings, type = "regular", id }) {
   const included = employees.filter((employee) => isEmployedIn(employee, period));
   const payslips = included.map((employee) => {
@@ -160,7 +171,7 @@ export function buildRun({ period, employees, settings, type = "regular", id }) 
     id: id || `run-${period}${type === "holiday_allowance" ? "-va" : ""}`,
     period,
     type,
-    status: "calculated",
+    status: "draft",
     payDate: `${year}-${month}-${payDay}`,
     employeeCount: payslips.length,
     payslips,

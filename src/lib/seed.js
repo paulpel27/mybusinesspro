@@ -547,13 +547,18 @@ export function buildSeed() {
   const payrollRuns = months.map((period, index) => {
     const run = buildRun({ period, employees, settings });
     if (index < months.length - 1) {
-      return { ...run, status: index === months.length - 2 ? "approved" : "paid", approvedAt: `${period}-20T10:00:00Z`, paidAt: index === months.length - 2 ? null : `${run.payDate}T16:00:00Z` };
+      return {
+        ...run,
+        status: index === months.length - 2 ? "finalized" : "paid",
+        finalizedAt: `${period}-20T10:00:00Z`,
+        paidAt: index === months.length - 2 ? null : `${run.payDate}T16:00:00Z`,
+      };
     }
     return { ...run, createdAt: "2026-11-24T09:12:00Z" };
   });
 
   const journals = payrollRuns
-    .filter((run) => run.status === "approved" || run.status === "paid")
+    .filter((run) => run.status === "finalized" || run.status === "paid")
     .map((run) => buildJournalForRun(run, settings));
 
   return {
@@ -628,9 +633,22 @@ async function topUpSales() {
   }
 }
 
+// Moves payroll runs from the old calculated/approved statuses onto the draft/pending/finalized workflow.
+async function upgradePayrollStatuses() {
+  const runs = await getAll("payrollRuns");
+  for (const run of runs) {
+    const next = run.status === "calculated" ? "draft" : run.status === "approved" ? "finalized" : null;
+    if (!next) continue;
+    const patch = { ...run, status: next };
+    if (next === "finalized" && !patch.finalizedAt) patch.finalizedAt = run.approvedAt || null;
+    await put("payrollRuns", patch);
+  }
+}
+
 export async function ensureSeeded() {
   const existing = await getAll("settings");
   if (existing && existing.length > 0) {
+    await upgradePayrollStatuses();
     await topUpAbsences();
     await topUpAccounting();
     await topUpSales();

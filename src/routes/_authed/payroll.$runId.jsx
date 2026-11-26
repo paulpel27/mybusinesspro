@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CircleCheck, RefreshCw, ShieldCheck, Trash2, TriangleAlert, Wallet } from "lucide-react";
+import { ArrowLeft, CircleCheck, Lock, RefreshCw, RotateCcw, Send, ShieldCheck, Trash2, TriangleAlert, Wallet } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Surface from "@/components/neo/Surface";
@@ -10,7 +10,7 @@ import Loading from "@/components/neo/Loading";
 import PayslipDialog from "@/components/payroll/PayslipDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
-import { buildJournalForRun, buildRun, runChecks } from "@/lib/payroll";
+import { RUN_STATUS_LABELS, buildJournalForRun, buildRun, isRunLocked, runChecks } from "@/lib/payroll";
 
 export const Route = createFileRoute("/_authed/payroll/$runId")({ component: RunDetail });
 
@@ -53,9 +53,10 @@ function RunDetail() {
   const checks = runChecks(run, employees, settings || {});
   const warnings = checks.filter((check) => check.status !== "ok");
   const journal = journals.find((entry) => entry.id === `journal-${run.id}`) || buildJournalForRun(run, settings || {});
-  const canEdit = run.status === "draft" || run.status === "calculated";
+  const locked = isRunLocked(run);
 
   const recalculate = async () => {
+    if (locked) return;
     setBusy(true);
     try {
       const next = buildRun({ period: run.period, employees, settings, type: run.type, id: run.id });
@@ -66,12 +67,32 @@ function RunDetail() {
     }
   };
 
-  const approve = async () => {
+  const submitForApproval = async () => {
     setBusy(true);
     try {
-      const updated = await save("payrollRuns", { ...run, status: "approved", approvedAt: new Date().toISOString() });
+      await save("payrollRuns", { ...run, status: "pending", submittedAt: new Date().toISOString() });
+      await logActivity(`${formatMonth(run.period)} payroll submitted for approval`, "payroll");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reopen = async () => {
+    setBusy(true);
+    try {
+      await save("payrollRuns", { ...run, status: "draft", submittedAt: null });
+      await logActivity(`${formatMonth(run.period)} payroll returned to draft`, "payroll");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const finalize = async () => {
+    setBusy(true);
+    try {
+      const updated = await save("payrollRuns", { ...run, status: "finalized", finalizedAt: new Date().toISOString() });
       await save("journals", buildJournalForRun(updated, settings || {}));
-      await logActivity(`Wage journal for ${formatMonth(run.period)} posted`, "journal");
+      await logActivity(`Wage journal for ${formatMonth(run.period)} posted · payroll finalized`, "journal");
     } finally {
       setBusy(false);
     }
@@ -88,6 +109,7 @@ function RunDetail() {
   };
 
   const remove = async () => {
+    if (locked) return;
     if (typeof window !== "undefined" && !window.confirm(`Delete the payroll run for ${formatMonth(run.period)}?`)) return;
     await removeRecord("payrollRuns", run.id);
     if (journal) await removeRecord("journals", journal.id);
@@ -107,29 +129,47 @@ function RunDetail() {
         description={`${run.type === "holiday_allowance" ? "Holiday allowance payout" : "Regular payroll"} · ${run.employeeCount} payslips · ${settings?.companyName || ""}`}
       >
         <Badge tone={STATUS_TONES[run.status] || "neutral"} className="px-3 py-1.5">
-          {run.status}
+          {RUN_STATUS_LABELS[run.status] || run.status}
         </Badge>
-        {canEdit ? (
-          <button type="button" onClick={recalculate} disabled={busy} className="neo-btn px-4 py-3 text-xs font-semibold">
-            <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Recalculate
-          </button>
+        {run.status === "draft" ? (
+          <>
+            <button type="button" onClick={recalculate} disabled={busy} className="neo-btn px-4 py-3 text-xs font-semibold">
+              <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Recalculate
+            </button>
+            <button type="button" onClick={submitForApproval} disabled={busy} className="neo-btn neo-btn-accent px-5 py-3 text-xs font-semibold">
+              <Send className="h-3.5 w-3.5" /> Submit for approval
+            </button>
+            <button type="button" onClick={remove} className="neo-btn px-4 py-3 text-xs font-semibold text-[color:var(--neo-danger)]">
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </button>
+          </>
         ) : null}
-        {run.status === "calculated" || run.status === "draft" ? (
-          <button type="button" onClick={approve} disabled={busy} className="neo-btn neo-btn-accent px-5 py-3 text-xs font-semibold">
-            <ShieldCheck className="h-3.5 w-3.5" /> Approve &amp; post
-          </button>
+        {run.status === "pending" ? (
+          <>
+            <button type="button" onClick={reopen} disabled={busy} className="neo-btn px-4 py-3 text-xs font-semibold">
+              <RotateCcw className="h-3.5 w-3.5" /> Back to draft
+            </button>
+            <button type="button" onClick={finalize} disabled={busy} className="neo-btn neo-btn-accent px-5 py-3 text-xs font-semibold">
+              <ShieldCheck className="h-3.5 w-3.5" /> Finalize payroll
+            </button>
+          </>
         ) : null}
-        {run.status === "approved" ? (
+        {run.status === "finalized" ? (
           <button type="button" onClick={markPaid} disabled={busy} className="neo-btn neo-btn-accent px-5 py-3 text-xs font-semibold">
             <Wallet className="h-3.5 w-3.5" /> Mark as paid
           </button>
         ) : null}
-        {canEdit ? (
-          <button type="button" onClick={remove} className="neo-btn px-4 py-3 text-xs font-semibold text-[color:var(--neo-danger)]">
-            <Trash2 className="h-3.5 w-3.5" /> Delete
-          </button>
-        ) : null}
       </PageHeader>
+
+      {locked ? (
+        <div className="flex items-start gap-2 rounded-2xl neo-inset-sm px-4 py-3 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--neo-accent)]" />
+          <span>
+            {run.finalizedAt ? `Finalized on ${formatDate(run.finalizedAt)}. ` : "This payroll is finalized. "}
+            Amounts, payslips and the wage journal are locked and can no longer be edited.
+          </span>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -150,7 +190,7 @@ function RunDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Section
           title="Run control"
-          description="Automatic checks before the payroll is approved."
+          description="Automatic checks before the payroll is finalized."
           className="lg:col-span-2"
           action={<Badge tone={warnings.length ? "warn" : "ok"}>{warnings.length ? `${warnings.length} attention` : "All clear"}</Badge>}
         >
@@ -170,7 +210,8 @@ function RunDetail() {
               ["Holiday allowance accrued", formatEUR(run.holidayAccrual, 2)],
               ["Employer pension", formatEUR(run.pensionEmployer, 2)],
               ["Social premiums", formatEUR(run.socialEmployer, 2)],
-              ["Approved", run.approvedAt ? formatDate(run.approvedAt) : "Not yet"],
+              ["Submitted", run.submittedAt ? formatDate(run.submittedAt) : "Not yet"],
+              ["Finalized", run.finalizedAt ? formatDate(run.finalizedAt) : "Not yet"],
               ["Paid", run.paidAt ? formatDate(run.paidAt) : "Not yet"],
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-3 border-b border-white/50 pb-2 last:border-0">
@@ -224,7 +265,7 @@ function RunDetail() {
 
       <Section
         title="Wage journal"
-        description={journal && journals.some((entry) => entry.id === journal.id) ? "Posted to the general ledger." : "Preview — posted when the run is approved."}
+        description={journal && journals.some((entry) => entry.id === journal.id) ? "Posted to the general ledger." : "Preview — posted when the payroll is finalized."}
         action={<Badge tone="accent">{journal.reference}</Badge>}
       >
         <div className="overflow-x-auto neo-scroll">

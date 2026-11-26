@@ -10,6 +10,7 @@ import Loading from "@/components/neo/Loading";
 import RunDialog from "@/components/payroll/RunDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
+import { RUN_STATUS_LABELS } from "@/lib/payroll";
 
 export const Route = createFileRoute("/_authed/payroll/")({ component: PayrollPage });
 
@@ -20,7 +21,7 @@ function PayrollPage() {
   const yearRuns = payrollRuns.filter((run) => run.period.startsWith(String(year)));
   const ytdCost = yearRuns.reduce((sum, run) => sum + (run.employerCost || 0), 0);
   const ytdPayslips = yearRuns.reduce((sum, run) => sum + (run.employeeCount || 0), 0);
-  const openRun = payrollRuns.find((run) => run.status !== "paid");
+  const openRun = payrollRuns.find((run) => run.status === "draft" || run.status === "pending");
 
   if (!ready) return <Loading />;
 
@@ -38,7 +39,7 @@ function PayrollPage() {
         <Stat
           label="Open run"
           value={openRun ? formatMonth(openRun.period) : "None"}
-          hint={openRun ? `Status: ${openRun.status}` : "Everything is paid"}
+          hint={openRun ? `Status: ${RUN_STATUS_LABELS[openRun.status] || openRun.status}` : "Everything is finalized"}
           tone={openRun ? "warn" : "ok"}
         />
       </div>
@@ -81,7 +82,7 @@ function PayrollPage() {
                     <p className="text-sm font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(run.net)}</p>
                     <p className="text-[10px] text-[color:var(--neo-ink-soft)]">net</p>
                   </div>
-                  <Badge tone={STATUS_TONES[run.status] || "neutral"}>{run.status}</Badge>
+                  <Badge tone={STATUS_TONES[run.status] || "neutral"}>{RUN_STATUS_LABELS[run.status] || run.status}</Badge>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--neo-ink-soft)]" />
                 </Link>
               </li>
