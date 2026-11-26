@@ -1,0 +1,141 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { clearAll, getAll, newId, put, remove, STORES } from "@/lib/db";
+import { ensureSeeded } from "@/lib/seed";
+
+const DataContext = createContext(null);
+
+const EMPTY = {
+  employees: [],
+  payrollRuns: [],
+  leaveRequests: [],
+  expenses: [],
+  journals: [],
+  activity: [],
+  settings: null,
+};
+
+export function DataProvider({ children }) {
+  const [data, setData] = useState(EMPTY);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(async () => {
+    const results = await Promise.all(STORES.map(async (store) => [store, await getAll(store)]));
+    const next = { ...EMPTY };
+    results.forEach(([store, rows]) => {
+      next[store] = rows;
+    });
+    next.settings = next.settings[0] || null;
+    next.employees = next.employees.sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
+    next.payrollRuns = next.payrollRuns.sort((a, b) => b.period.localeCompare(a.period));
+    next.leaveRequests = next.leaveRequests.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    next.expenses = next.expenses.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.journals = next.journals.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.activity = next.activity.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+    setData(next);
+    return next;
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        await ensureSeeded();
+        const next = await load();
+        if (!alive) return;
+        setData(next);
+      } catch (e) {
+        if (alive) setError(e);
+      } finally {
+        if (alive) setReady(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [load]);
+
+  const save = useCallback(async (store, record) => {
+    const now = new Date().toISOString();
+    const saved = {
+      ...record,
+      id: record.id || newId(store),
+      createdAt: record.createdAt || now,
+      updatedAt: now,
+    };
+    await put(store, saved);
+    setData((prev) => {
+      const rows = prev[store] || [];
+      const exists = rows.some((row) => row.id === saved.id);
+      return { ...prev, [store]: exists ? rows.map((row) => (row.id === saved.id ? saved : row)) : [saved, ...rows] };
+    });
+    return saved;
+  }, []);
+
+  const removeRecord = useCallback(async (store, id) => {
+    await remove(store, id);
+    setData((prev) => ({ ...prev, [store]: (prev[store] || []).filter((row) => row.id !== id) }));
+  }, []);
+
+  const saveSettings = useCallback(async (patch) => {
+    const current = data.settings || {};
+    const next = { ...current, ...patch, id: "company" };
+    await put("settings", next);
+    setData((prev) => ({ ...prev, settings: next }));
+    return next;
+  }, [data.settings]);
+
+  const logActivity = useCallback(async (text, kind = "general") => {
+    const record = { id: newId("act"), at: new Date().toISOString(), kind, text };
+    await put("activity", record);
+    setData((prev) => ({ ...prev, activity: [record, ...prev.activity] }));
+  }, []);
+
+  const resetData = useCallback(async () => {
+    await clearAll();
+    await ensureSeeded();
+    return load();
+  }, [load]);
+
+  const replaceAll = useCallback(async (payload) => {
+    await clearAll();
+    for (const store of STORES) {
+      const rows = store === "settings" ? [payload.settings].filter(Boolean) : payload[store] || [];
+      for (const row of rows) {
+        await put(store, row);
+      }
+    }
+    return load();
+  }, [load]);
+
+  const value = useMemo(
+    () => ({
+      ready,
+      error,
+      data,
+      employees: data.employees,
+      payrollRuns: data.payrollRuns,
+      leaveRequests: data.leaveRequests,
+      expenses: data.expenses,
+      journals: data.journals,
+      activity: data.activity,
+      settings: data.settings,
+      save,
+      removeRecord,
+      saveSettings,
+      logActivity,
+      resetData,
+      replaceAll,
+      reload: load,
+    }),
+    [ready, error, data, save, removeRecord, saveSettings, logActivity, resetData, replaceAll, load]
+  );
+
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+export function useData() {
+  const ctx = useContext(DataContext);
+  if (!ctx) throw new Error("useData must be used inside DataProvider");
+  return ctx;
+}
