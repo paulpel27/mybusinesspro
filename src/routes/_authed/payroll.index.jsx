@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Plus, Wallet } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus, Wallet } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
-import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import RunDialog from "@/components/payroll/RunDialog";
+import RunRow from "@/components/payroll/RunRow";
+import BulkRunActions from "@/components/payroll/BulkRunActions";
 import { useData } from "@/lib/DataContext";
-import { formatDate, formatEUR, formatMonth } from "@/lib/format";
+import { formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
 
 export const Route = createFileRoute("/_authed/payroll/")({ component: PayrollPage });
@@ -17,11 +18,19 @@ export const Route = createFileRoute("/_authed/payroll/")({ component: PayrollPa
 function PayrollPage() {
   const { payrollRuns, ready } = useData();
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState([]);
   const year = new Date().getFullYear();
   const yearRuns = payrollRuns.filter((run) => run.period.startsWith(String(year)));
   const ytdCost = yearRuns.reduce((sum, run) => sum + (run.employerCost || 0), 0);
   const ytdPayslips = yearRuns.reduce((sum, run) => sum + (run.employeeCount || 0), 0);
   const openRun = payrollRuns.find((run) => run.status === "draft" || run.status === "pending");
+  const selectable = payrollRuns.filter((run) => run.status === "draft" || run.status === "pending");
+  const selectedRuns = selectable.filter((run) => selected.includes(run.id));
+  const allSelected = selectable.length > 0 && selectedRuns.length === selectable.length;
+
+  const toggle = (id) =>
+    setSelected((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
+  const toggleAll = () => setSelected(allSelected ? [] : selectable.map((run) => run.id));
 
   if (!ready) return <Loading />;
 
@@ -44,7 +53,17 @@ function PayrollPage() {
         />
       </div>
 
-      <Section title="Run history" description="Newest period first. Open a run to review payslips and the journal.">
+      <Section
+        title="Run history"
+        description="Newest period first. Tick runs to act on several at once."
+        action={
+          selectable.length > 1 ? (
+            <button type="button" onClick={toggleAll} className="neo-btn px-3 py-2 text-xs font-semibold">
+              {allSelected ? "Clear selection" : `Select open runs (${selectable.length})`}
+            </button>
+          ) : null
+        }
+      >
         {payrollRuns.length === 0 ? (
           <EmptyState
             icon={Wallet}
@@ -57,37 +76,19 @@ function PayrollPage() {
             }
           />
         ) : (
-          <ul className="space-y-1.5">
-            {payrollRuns.map((run) => (
-              <li key={run.id}>
-                <Link
-                  to="/payroll/$runId"
-                  params={{ runId: run.id }}
-                  className="flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/50"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full neo-inset-sm text-[10px] font-semibold uppercase text-[color:var(--neo-ink)]">
-                    {run.period.slice(5)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[color:var(--neo-ink)]">{formatMonth(run.period)}</p>
-                    <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">
-                      {run.type === "holiday_allowance" ? "Holiday allowance" : "Regular payroll"} · {run.employeeCount} payslips · pay date {formatDate(run.payDate, "short")}
-                    </p>
-                  </div>
-                  <div className="hidden w-24 text-right sm:block">
-                    <p className="text-sm font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(run.gross)}</p>
-                    <p className="text-[10px] text-[color:var(--neo-ink-soft)]">gross</p>
-                  </div>
-                  <div className="w-24 text-right">
-                    <p className="text-sm font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(run.net)}</p>
-                    <p className="text-[10px] text-[color:var(--neo-ink-soft)]">net</p>
-                  </div>
-                  <Badge tone={STATUS_TONES[run.status] || "neutral"}>{RUN_STATUS_LABELS[run.status] || run.status}</Badge>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--neo-ink-soft)]" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            <BulkRunActions runs={selectedRuns} onClear={() => setSelected([])} />
+            <ul className="space-y-1.5">
+              {payrollRuns.map((run) => (
+                <RunRow
+                  key={run.id}
+                  run={run}
+                  selected={selected.includes(run.id)}
+                  onSelect={toggle}
+                />
+              ))}
+            </ul>
+          </>
         )}
       </Section>
 
