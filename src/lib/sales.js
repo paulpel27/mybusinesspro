@@ -1,5 +1,5 @@
 // Sales module: quotations, recurring contracts, sales items, reminders and sales reporting.
-import { documentTotals, isOutstanding, round2 } from "@/lib/accounting";
+import { documentTotals, isOutstanding, nextInvoiceNumber, round2 } from "@/lib/accounting";
 
 export const QUOTE_STATUSES = {
   draft: "Draft",
@@ -75,6 +75,29 @@ export function contractDue(contract, today) {
 
 export function quoteTotals(quote) {
   return documentTotals({ type: "sales", lines: quote.lines });
+}
+
+export function acceptedUninvoiced(quotations) {
+  return quotations.filter((quote) => quote.status === "accepted" && !quote.invoiceId);
+}
+
+// Invoice for an accepted quotation: a draft, so it is only booked once it is sent.
+export function quoteInvoicePayload(quote, invoices, today, termDays = 30) {
+  const totals = quoteTotals(quote);
+  return {
+    type: "sales",
+    number: nextInvoiceNumber(invoices, "sales"),
+    contactName: quote.contactName,
+    description: quote.description || `From quotation ${quote.number}`,
+    date: today,
+    paymentTermDays: termDays,
+    dueDate: paymentDueDate(today, termDays),
+    status: "draft",
+    quoteId: quote.id,
+    notes: quote.notes || "",
+    lines: quote.lines,
+    netAmount: totals.net,
+  };
 }
 
 export function postedSalesInvoices(invoices) {
@@ -158,6 +181,26 @@ export function suggestedReminder(invoice, today) {
   const next = REMINDER_LEVELS[Math.min(sent, REMINDER_LEVELS.length - 1)];
   if (days < REMINDER_LEVELS[0].days) return null;
   return { ...next, daysOverdue: days };
+}
+
+// Next reminder step for an overdue invoice, or null when nothing is due yet.
+export function reminderDue(invoice, today) {
+  if (!isOutstanding(invoice)) return null;
+  const due = invoice.dueDate || invoice.date;
+  if (!due) return null;
+  const daysOverdue = Math.floor((new Date(`${today}T00:00:00Z`) - new Date(`${due}T00:00:00Z`)) / 86400000);
+  const sent = (invoice.reminders || []).length;
+  if (daysOverdue < REMINDER_LEVELS[0].days || sent >= REMINDER_LEVELS.length) return null;
+  const step = REMINDER_LEVELS[sent];
+  if (daysOverdue < step.days) return null;
+  return { level: step.level, days: step.days, fee: step.fee, label: step.label, daysOverdue };
+}
+
+export function remindersDue(invoices, today) {
+  return invoices
+    .map((invoice) => ({ invoice, reminder: reminderDue(invoice, today) }))
+    .filter((row) => row.reminder)
+    .sort((a, b) => b.reminder.daysOverdue - a.reminder.daysOverdue);
 }
 
 export function daysSalesOutstanding(invoices, today, trailingRevenue) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ClipboardList, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, FilePlus2, Plus, Trash2 } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -10,8 +10,15 @@ import Loading from "@/components/neo/Loading";
 import QuoteDialog from "@/components/sales/QuoteDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
-import { nextInvoiceNumber, todayIso } from "@/lib/accounting";
-import { QUOTE_STATUSES, QUOTE_STATUS_TONES, paymentDueDate, quoteStats, quoteTotals } from "@/lib/sales";
+import { todayIso } from "@/lib/accounting";
+import {
+  QUOTE_STATUSES,
+  QUOTE_STATUS_TONES,
+  acceptedUninvoiced,
+  quoteInvoicePayload,
+  quoteStats,
+  quoteTotals,
+} from "@/lib/sales";
 
 export const Route = createFileRoute("/_authed/sales/quotations")({ component: QuotationsPage });
 
@@ -30,12 +37,14 @@ function QuotationsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [busy, setBusy] = useState(false);
   const today = todayIso();
 
   if (!ready) return <Loading />;
 
   const stats = quoteStats(quotations);
   const accepted = quotations.filter((quote) => quote.status === "accepted");
+  const toInvoice = acceptedUninvoiced(quotations);
   const filtered = quotations.filter((quote) => {
     if (filter === "all") return true;
     if (filter === "toinvoice") return quote.status === "accepted";
@@ -48,23 +57,26 @@ function QuotationsPage() {
   };
 
   const convert = async (quote) => {
-    const totals = quoteTotals(quote);
-    const invoice = await save("ledgerInvoices", {
-      type: "sales",
-      number: nextInvoiceNumber(ledgerInvoices, "sales"),
-      contactName: quote.contactName,
-      description: quote.description || "From quotation",
-      date: today,
-      paymentTermDays: 30,
-      dueDate: paymentDueDate(today, 30),
-      status: "draft",
-      quoteId: quote.id,
-      notes: quote.notes || "",
-      lines: quote.lines,
-      netAmount: totals.net,
-    });
-    await save("quotations", { ...quote, status: "invoiced", invoiceId: invoice.id });
-    await logActivity(`Quotation ${quote.number} turned into invoice ${invoice.number}`, "sales");
+    const invoice = await save("ledgerInvoices", quoteInvoicePayload(quote, ledgerInvoices, today));
+    await save("quotations", { ...quote, status: "invoiced", invoiceId: invoice.id, acceptedAt: today });
+    await logActivity(`Quotation ${quote.number} accepted, invoice ${invoice.number} created`, "sales");
+  };
+
+  const convertAll = async () => {
+    const list = acceptedUninvoiced(quotations);
+    if (!list.length) return;
+    setBusy(true);
+    try {
+      const created = [];
+      for (const quote of list) {
+        const invoice = await save("ledgerInvoices", quoteInvoicePayload(quote, [...ledgerInvoices, ...created], today));
+        created.push(invoice);
+        await save("quotations", { ...quote, status: "invoiced", invoiceId: invoice.id, acceptedAt: today });
+      }
+      await logActivity(`${created.length} accepted quotation(s) invoiced: ${created.map((invoice) => invoice.number).join(", ")}`, "sales");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const removeQuote = async (quote) => {
@@ -77,8 +89,18 @@ function QuotationsPage() {
       <PageHeader
         eyebrow="Sales"
         title="Quotations"
-        description="Send quotations, follow their status and turn an accepted one into an invoice."
+        description="Send quotations and record the customer's answer. Accepting a quotation creates its invoice automatically."
       >
+        {toInvoice.length > 0 ? (
+          <button
+            type="button"
+            onClick={convertAll}
+            disabled={busy}
+            className="neo-btn px-5 py-3 text-sm font-semibold"
+          >
+            <FilePlus2 className="h-4 w-4" /> Invoice accepted ({toInvoice.length})
+          </button>
+        ) : null}
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> New quotation
         </button>
@@ -146,7 +168,7 @@ function QuotationsPage() {
                     ) : null}
                     {quote.status === "sent" ? (
                       <>
-                        <button type="button" onClick={() => setStatus(quote, "accepted")} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
+                        <button type="button" onClick={() => convert(quote)} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
                           Accept
                         </button>
                         <button
