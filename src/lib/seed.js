@@ -215,6 +215,154 @@ const ACTIVITY = [
   { id: "act-6", at: "2026-10-20T11:05:00Z", kind: "journal", text: "Wage journal for October 2026 posted" },
 ];
 
+const SALES_ITEMS = [
+  {
+    id: "itm-1",
+    code: "PAY-01",
+    name: "Payroll outsourcing",
+    description: "Monthly payroll processing per client",
+    unit: "month",
+    price: 11500,
+    vatCode: "21",
+    accountCode: "3000",
+    priceHistory: [{ date: "2026-01-01", price: 11500 }],
+  },
+  {
+    id: "itm-2",
+    code: "ADV-01",
+    name: "HR advisory",
+    description: "Consultancy per hour",
+    unit: "hour",
+    price: 145,
+    vatCode: "21",
+    accountCode: "3000",
+    priceHistory: [{ date: "2026-01-01", price: 145 }],
+  },
+  {
+    id: "itm-3",
+    code: "PAY-02",
+    name: "Payroll run",
+    description: "Single payroll run per employee batch",
+    unit: "piece",
+    price: 85,
+    vatCode: "21",
+    accountCode: "3000",
+    priceHistory: [{ date: "2026-01-01", price: 85 }],
+  },
+  {
+    id: "itm-4",
+    code: "TRN-01",
+    name: "Onboarding workshop",
+    description: "Full-day workshop on location",
+    unit: "day",
+    price: 1250,
+    vatCode: "21",
+    accountCode: "3000",
+    priceHistory: [{ date: "2026-01-01", price: 1250 }],
+  },
+];
+
+const QUOTATIONS = [
+  {
+    id: "quo-1",
+    number: "Q-2026-007",
+    contactName: "Kade Holding B.V.",
+    description: "Payroll outsourcing September",
+    date: "2026-08-20",
+    validUntil: "2026-09-20",
+    status: "invoiced",
+    invoiceId: "inv-1",
+    notes: "",
+    lines: [{ itemId: "itm-1", description: "Payroll outsourcing September", quantity: 1, price: 6400, vatCode: "21", accountCode: "3000" }],
+  },
+  {
+    id: "quo-2",
+    number: "Q-2026-009",
+    contactName: "Northwind Retail",
+    description: "Payroll outsourcing Q4",
+    date: "2026-10-02",
+    validUntil: "2026-11-02",
+    status: "accepted",
+    notes: "Accepted by email",
+    lines: [{ itemId: "itm-1", description: "Payroll outsourcing November", quantity: 1, price: 11500, vatCode: "21", accountCode: "3000" }],
+  },
+  {
+    id: "quo-3",
+    number: "Q-2026-010",
+    contactName: "Bouwgroep Van Dam",
+    description: "HR advisory Q4",
+    date: "2026-11-05",
+    validUntil: "2026-12-05",
+    status: "rejected",
+    notes: "Chose another provider",
+    lines: [{ itemId: "itm-2", description: "HR advisory", quantity: 16, price: 145, vatCode: "21", accountCode: "3000" }],
+  },
+  {
+    id: "quo-4",
+    number: "Q-2026-011",
+    contactName: "Meridian Group",
+    description: "Advisory and workshop",
+    date: "2026-11-18",
+    validUntil: "2026-12-18",
+    status: "sent",
+    notes: "",
+    lines: [
+      { itemId: "itm-2", description: "HR advisory", quantity: 24, price: 145, vatCode: "21", accountCode: "3000" },
+      { itemId: "itm-4", description: "Onboarding workshop", quantity: 1, price: 1250, vatCode: "21", accountCode: "3000" },
+    ],
+  },
+  {
+    id: "quo-5",
+    number: "Q-2026-012",
+    contactName: "Atelier Zuid",
+    description: "Onboarding workshop",
+    date: "2026-11-24",
+    validUntil: "2026-12-24",
+    status: "draft",
+    notes: "",
+    lines: [{ itemId: "itm-4", description: "Onboarding workshop", quantity: 1, price: 1250, vatCode: "21", accountCode: "3000" }],
+  },
+];
+
+const CONTRACTS = [
+  {
+    id: "con-1",
+    customerName: "Kade Holding B.V.",
+    description: "Payroll outsourcing retainer",
+    frequency: "monthly",
+    startDate: "2026-01-01",
+    nextRunDate: "2026-12-01",
+    lastRunDate: "2026-11-01",
+    paymentTermDays: 23,
+    active: true,
+    lines: [{ itemId: "itm-1", description: "Payroll outsourcing", quantity: 1, price: 11500, vatCode: "21", accountCode: "3000" }],
+  },
+  {
+    id: "con-2",
+    customerName: "Meridian Group",
+    description: "Advisory retainer",
+    frequency: "quarterly",
+    startDate: "2026-07-01",
+    nextRunDate: "2026-11-15",
+    lastRunDate: "2026-08-15",
+    paymentTermDays: 30,
+    active: true,
+    lines: [{ itemId: "itm-2", description: "HR advisory", quantity: 10, price: 145, vatCode: "21", accountCode: "3000" }],
+  },
+  {
+    id: "con-3",
+    customerName: "Northwind Retail",
+    description: "Payroll runs per batch",
+    frequency: "monthly",
+    startDate: "2026-05-01",
+    nextRunDate: "2026-12-01",
+    lastRunDate: "2026-11-01",
+    paymentTermDays: 14,
+    active: true,
+    lines: [{ itemId: "itm-3", description: "Payroll run", quantity: 6, price: 85, vatCode: "21", accountCode: "3000" }],
+  },
+];
+
 const BILLING_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August"];
 
 const RECURRING_INVOICES = BILLING_MONTHS.map((month, index) => {
@@ -228,6 +376,7 @@ const RECURRING_INVOICES = BILLING_MONTHS.map((month, index) => {
     date: `2026-${mm}-05`,
     dueDate: `2026-${mm}-28`,
     netAmount: 11500,
+    itemId: "itm-1",
     vatCode: "21",
     accountCode: "3000",
     status: "paid",
@@ -246,6 +395,7 @@ const INVOICES = [
     date: "2026-09-10",
     dueDate: "2026-10-10",
     netAmount: 6400,
+    itemId: "itm-1",
     vatCode: "21",
     accountCode: "3000",
     status: "paid",
@@ -260,6 +410,7 @@ const INVOICES = [
     date: "2026-10-20",
     dueDate: "2026-11-19",
     netAmount: 8500,
+    itemId: "itm-2",
     vatCode: "21",
     accountCode: "3000",
     status: "open",
@@ -274,6 +425,7 @@ const INVOICES = [
     date: "2026-10-05",
     dueDate: "2026-11-04",
     netAmount: 12000,
+    itemId: "itm-2",
     vatCode: "21",
     accountCode: "3000",
     status: "open",
@@ -320,6 +472,20 @@ const INVOICES = [
     accountCode: "4600",
     status: "open",
     paidDate: "",
+  },
+  {
+    id: "inv-7",
+    type: "sales",
+    number: "INV-2026-017",
+    contactName: "Atelier Zuid",
+    description: "Onboarding workshop",
+    date: "2026-11-24",
+    dueDate: "2026-12-08",
+    paymentTermDays: 14,
+    status: "draft",
+    quoteId: "quo-5",
+    notes: "Draft, waiting for the workshop date to be confirmed.",
+    lines: [{ itemId: "itm-4", description: "Onboarding workshop", quantity: 1, price: 1250, vatCode: "21", accountCode: "3000" }],
   },
 ];
 
@@ -398,6 +564,9 @@ export function buildSeed() {
     absences: ABSENCES.map((row) => ({ ...row })),
     journals,
     ...buildLedgerSeed(journals),
+    salesItems: SALES_ITEMS.map((row) => ({ ...row })),
+    quotations: QUOTATIONS.map((row) => ({ ...row })),
+    contracts: CONTRACTS.map((row) => ({ ...row })),
     activity: ACTIVITY.map((row) => ({ ...row })),
     settings,
   };
@@ -445,11 +614,26 @@ async function topUpAccounting() {
   }
 }
 
+// Adds sales items, quotations and contracts to a workspace seeded before the sales module existed.
+async function topUpSales() {
+  const [itemRows, quoteRows, contractRows] = await Promise.all([getAll("salesItems"), getAll("quotations"), getAll("contracts")]);
+  if (itemRows.length === 0) {
+    for (const row of SALES_ITEMS) await put("salesItems", { ...row });
+  }
+  if (quoteRows.length === 0) {
+    for (const row of QUOTATIONS) await put("quotations", { ...row });
+  }
+  if (contractRows.length === 0) {
+    for (const row of CONTRACTS) await put("contracts", { ...row });
+  }
+}
+
 export async function ensureSeeded() {
   const existing = await getAll("settings");
   if (existing && existing.length > 0) {
     await topUpAbsences();
     await topUpAccounting();
+    await topUpSales();
     return false;
   }
   const seed = buildSeed();

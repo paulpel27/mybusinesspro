@@ -1,7 +1,7 @@
 // Double-entry accounting core (Nmbrs Financials style): chart of accounts, journals,
 // VAT codes, trial balance, balance sheet, profit & loss and the VAT return.
 
-const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
+export const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
 export const ACCOUNT_TYPES = {
   asset: { label: "Assets", normal: "debit", hint: "Bank, debtors, equipment" },
@@ -304,16 +304,63 @@ export function fiscalYear(year) {
   return { from: `${year}-01-01`, to: `${year}-12-31`, label: String(year) };
 }
 
+// Documents (invoices, quotations, contracts) carry lines; older records only have a net amount.
+export function invoiceLines(invoice) {
+  if (Array.isArray(invoice.lines) && invoice.lines.length > 0) {
+    return invoice.lines.map((line) => {
+      const quantity = Number(line.quantity) || 0;
+      const price = Number(line.price) || 0;
+      return {
+        itemId: line.itemId || "",
+        description: line.description || "",
+        quantity,
+        price,
+        vatCode: line.vatCode || "21",
+        accountCode: line.accountCode || (invoice.type === "sales" ? "3000" : "4600"),
+        net: round2(quantity * price),
+      };
+    });
+  }
+  return [
+    {
+      itemId: invoice.itemId || "",
+      description: invoice.description || "",
+      quantity: 1,
+      price: round2(invoice.netAmount),
+      vatCode: invoice.vatCode || "21",
+      accountCode: invoice.accountCode || (invoice.type === "sales" ? "3000" : "4600"),
+      net: round2(invoice.netAmount),
+    },
+  ];
+}
+
+export function documentTotals(document) {
+  const lines = invoiceLines(document);
+  const net = round2(lines.reduce((sum, line) => sum + line.net, 0));
+  const vat = round2(
+    lines.reduce((sum, line) => {
+      const code = VAT_CODES[line.vatCode];
+      if (!code || code.kind === "reverse") return sum;
+      return round2(sum + (line.net * code.rate) / 100);
+    }, 0)
+  );
+  return { lines, net, vat, total: round2(net + vat) };
+}
+
+export function invoiceNet(invoice) {
+  return documentTotals(invoice).net;
+}
+
 export function invoiceVat(invoice) {
-  const net = round2(invoice.netAmount);
-  const code = VAT_CODES[invoice.vatCode];
-  // Reverse charge is accounted for by the recipient, so the supplier invoices the net amount.
-  if (!code || code.kind === "reverse") return 0;
-  return round2((net * code.rate) / 100);
+  return documentTotals(invoice).vat;
 }
 
 export function invoiceTotal(invoice) {
-  return round2(round2(invoice.netAmount) + invoiceVat(invoice));
+  return documentTotals(invoice).total;
+}
+
+export function isOutstanding(invoice) {
+  return (invoice.status || "open") === "open";
 }
 
 export function daysOverdue(invoice, today) {
@@ -322,16 +369,43 @@ export function daysOverdue(invoice, today) {
 }
 
 export function invoicePostingLines(invoice) {
-  const net = round2(invoice.netAmount);
-  const total = invoiceTotal(invoice);
+  const { lines, total } = documentTotals(invoice);
+  const reversed = Boolean(invoice.creditOf);
+
   if (invoice.type === "sales") {
+    if (reversed) {
+      const out = [];
+      lines.forEach((line) => {
+        out.push({ account: line.accountCode, description: line.description, debit: line.net, credit: 0, vatCode: line.vatCode });
+        const code = VAT_CODES[line.vatCode];
+        if (code && code.rate && code.kind !== "reverse") {
+          out.push({ account: VAT_PAYABLE_ACCOUNT, description: `VAT ${code.label}`, debit: round2((line.net * code.rate) / 100), credit: 0 });
+        }
+      });
+      out.push({ account: DEBTORS_ACCOUNT, description: invoice.contactName, debit: 0, credit: total });
+      return out;
+    }
     return expandVatLines([
       { account: DEBTORS_ACCOUNT, description: invoice.contactName, debit: total, credit: 0 },
-      { account: invoice.accountCode || "3000", description: invoice.description, debit: 0, credit: net, vatCode: invoice.vatCode || "21" },
+      ...lines.map((line) => ({ account: line.accountCode, description: line.description, debit: 0, credit: line.net, vatCode: line.vatCode })),
     ]);
   }
+
+  if (reversed) {
+    const out = [];
+    lines.forEach((line) => {
+      out.push({ account: line.accountCode, description: line.description, debit: 0, credit: line.net, vatCode: line.vatCode });
+      const code = VAT_CODES[line.vatCode];
+      if (code && code.rate && code.kind !== "reverse") {
+        out.push({ account: VAT_RECEIVABLE_ACCOUNT, description: `VAT ${code.label}`, debit: 0, credit: round2((line.net * code.rate) / 100) });
+      }
+    });
+    out.push({ account: CREDITORS_ACCOUNT, description: invoice.contactName, debit: total, credit: 0 });
+    return out;
+  }
+
   return expandVatLines([
-    { account: invoice.accountCode || "4600", description: invoice.description, debit: net, credit: 0, vatCode: invoice.vatCode || "21" },
+    ...lines.map((line) => ({ account: line.accountCode, description: line.description, debit: line.net, credit: 0, vatCode: line.vatCode })),
     { account: CREDITORS_ACCOUNT, description: invoice.contactName, debit: 0, credit: total },
   ]);
 }
@@ -351,6 +425,7 @@ export function invoicePaymentLines(invoice) {
 
 // Deterministic ids keep re-posting an edited invoice idempotent.
 export function buildInvoiceEntries(invoice) {
+  if ((invoice.status || "open") === "draft") return [];
   const lines = invoicePostingLines(invoice);
   const entries = [
     {
@@ -358,7 +433,7 @@ export function buildInvoiceEntries(invoice) {
       date: invoice.date,
       journal: invoice.type === "sales" ? "sales" : "purchase",
       reference: invoice.number,
-      description: `${invoice.contactName} · ${invoice.description}`,
+      description: `${invoice.creditOf ? "Credit note" : invoice.type === "sales" ? "Sales invoice" : "Purchase invoice"} ${invoice.number} · ${invoice.contactName}`,
       sourceId: invoice.id,
       sourceType: "invoice",
       status: "posted",
@@ -366,7 +441,7 @@ export function buildInvoiceEntries(invoice) {
       ...entryTotals(lines),
     },
   ];
-  if (invoice.status === "paid") {
+  if (invoice.status === "paid" && !invoice.creditOf) {
     const payLines = invoicePaymentLines(invoice);
     entries.push({
       id: `led-${invoice.id}-pay`,
@@ -406,7 +481,7 @@ export function buildPayrollEntry(journal) {
 }
 
 export function agingBuckets(invoices, today) {
-  const open = invoices.filter((invoice) => invoice.status !== "paid");
+  const open = invoices.filter((invoice) => isOutstanding(invoice));
   const buckets = { current: 0, d30: 0, d60: 0, older: 0, total: 0, overdue: 0 };
   open.forEach((invoice) => {
     const days = daysOverdue(invoice, today);
@@ -442,5 +517,38 @@ export function businessMonitor(accounts, entries, invoices, year, today) {
     vatPeriod: qRange.label,
     receivable,
     payable,
+  };
+}
+
+export function monthlyFinancials(accounts, entries, year, today) {
+  const currentYear = String(today).slice(0, 4) === String(year);
+  const lastMonth = currentYear ? Number(String(today).slice(5, 7)) : 12;
+  const series = [];
+  for (let month = 1; month <= lastMonth; month += 1) {
+    const mm = String(month).padStart(2, "0");
+    const lastDay = new Date(Date.UTC(Number(year), month, 0)).getUTCDate();
+    const pl = profitLoss(accounts, entries, `${year}-${mm}-01`, `${year}-${mm}-${String(lastDay).padStart(2, "0")}`);
+    series.push({
+      month,
+      label: new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(Number(year), month - 1, 1))),
+      revenue: pl.revenueTotal,
+      expenses: pl.expenseTotal,
+      result: pl.result,
+    });
+  }
+  return series;
+}
+
+export function financialKpis(accounts, entries, invoices, year, today) {
+  const sheet = balanceSheet(accounts, entries, today);
+  const pl = profitLoss(accounts, entries, `${year}-01-01`, today);
+  const yearAgo = shiftDay(today, -365);
+  const trailingRevenue = profitLoss(accounts, entries, yearAgo, today).revenueTotal;
+  const receivable = agingBuckets(invoices.filter((invoice) => invoice.type === "sales"), today).total;
+  return {
+    workingCapital: round2(sheet.assetTotal - sheet.liabilityTotal),
+    solvency: sheet.assetTotal ? round2((sheet.equityTotal / sheet.assetTotal) * 100) : 0,
+    profitability: pl.revenueTotal ? round2((pl.result / pl.revenueTotal) * 100) : 0,
+    dso: trailingRevenue ? round2((receivable / trailingRevenue) * 365) : 0,
   };
 }

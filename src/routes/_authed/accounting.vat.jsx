@@ -15,7 +15,7 @@ import { periodRange, vatReturn } from "@/lib/accounting";
 export const Route = createFileRoute("/_authed/accounting/vat")({ component: VatReturnPage });
 
 function VatReturnPage() {
-  const { ledgerAccounts, ledgerEntries, ready } = useData();
+  const { ledgerAccounts, ledgerEntries, settings, saveSettings, ready } = useData();
   const now = new Date();
   const currentYear = String(now.getFullYear());
   const currentQuarter = String(Math.floor(now.getMonth() / 3) + 1);
@@ -35,6 +35,18 @@ function VatReturnPage() {
       entry.date <= range.to &&
       (entry.lines || []).some((line) => line.vatCode || line.account === "1750" || line.account === "1510")
   );
+
+  const filed = settings?.vatFiled || {};
+  const quarters = ["1", "2", "3", "4"].map((value) => {
+    const qRange = periodRange(year, value);
+    const qResult = vatReturn(ledgerAccounts, ledgerEntries, qRange.from, qRange.to);
+    return { quarter: value, range: qRange, result: qResult, isFiled: Boolean(filed[`${year}-Q${value}`]) };
+  });
+
+  const toggleFiled = async (quarter) => {
+    const key = `${year}-Q${quarter}`;
+    await saveSettings({ vatFiled: { ...filed, [key]: !filed[key] } });
+  };
 
   const boxes = [
     { box: "1a", label: "Supplies and services, 21%", data: result.boxes.high },
@@ -113,6 +125,42 @@ function VatReturnPage() {
                 </td>
               </tr>
             </tfoot>
+          </table>
+        </div>
+      </Section>
+
+      <Section title={`VAT returns ${year}`} description="All four quarters, with what is due and whether the return was filed.">
+        <div className="overflow-x-auto neo-scroll">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="text-[10px] uppercase tracking-[0.12em] text-[color:var(--neo-ink-soft)]">
+                <th className="pb-2 text-left font-semibold">Quarter</th>
+                <th className="pb-2 text-right font-semibold">VAT on sales</th>
+                <th className="pb-2 text-right font-semibold">Input VAT</th>
+                <th className="pb-2 text-right font-semibold">Position</th>
+                <th className="pb-2 text-right font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quarters.map((row) => (
+                <tr key={row.quarter} className="border-t border-white/60">
+                  <td className="py-2 text-[color:var(--neo-ink)]">Q{row.quarter}</td>
+                  <td className="py-2 text-right tnum text-[color:var(--neo-ink-soft)]">{formatEUR(row.result.outputVat, 2)}</td>
+                  <td className="py-2 text-right tnum text-[color:var(--neo-ink-soft)]">{formatEUR(row.result.inputVat, 2)}</td>
+                  <td className="py-2 text-right font-semibold tnum text-[color:var(--neo-ink)]">
+                    {formatEUR(Math.abs(row.result.payable), 2)}
+                    <span className="ml-1 text-[10px] font-normal text-[color:var(--neo-ink-soft)]">
+                      {row.result.payable >= 0 ? "to pay" : "to reclaim"}
+                    </span>
+                  </td>
+                  <td className="py-2 text-right">
+                    <button type="button" onClick={() => toggleFiled(row.quarter)} className="inline-flex">
+                      <Badge tone={row.isFiled ? "ok" : "warn"}>{row.isFiled ? "Filed" : "Open"}</Badge>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
       </Section>

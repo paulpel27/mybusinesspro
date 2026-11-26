@@ -9,7 +9,7 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import { Select } from "@/components/neo/Inputs";
 import { useData } from "@/lib/DataContext";
-import { formatDate, formatEUR } from "@/lib/format";
+import { formatDate, formatEUR, formatPercent } from "@/lib/format";
 import { balanceSheet, fiscalYear, periodRange, profitLoss, trialBalance } from "@/lib/accounting";
 
 export const Route = createFileRoute("/_authed/accounting/reports")({ component: FinancialReportsPage });
@@ -45,6 +45,16 @@ function FinancialReportsPage() {
   const trial = trialBalance(ledgerAccounts, ledgerEntries, range.from, range.to);
   const sheet = balanceSheet(ledgerAccounts, ledgerEntries, range.to);
   const pl = profitLoss(ledgerAccounts, ledgerEntries, range.from, range.to);
+  const previousRange =
+    period === "year"
+      ? fiscalYear(String(Number(year) - 1))
+      : periodRange(Number(period) === 1 ? String(Number(year) - 1) : year, Number(period) === 1 ? "4" : String(Number(period) - 1));
+  const previous = profitLoss(ledgerAccounts, ledgerEntries, previousRange.from, previousRange.to);
+  const change = (current, before) => {
+    if (!before) return "No comparison";
+    const value = ((current - before) / Math.abs(before)) * 100;
+    return `${value >= 0 ? "+" : ""}${formatPercent(value, 1)} vs ${previousRange.label}`;
+  };
 
   return (
     <div className="space-y-6 neo-rise">
@@ -70,12 +80,12 @@ function FinancialReportsPage() {
       </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Revenue" value={formatEUR(pl.revenueTotal)} hint={`${formatDate(range.from, "short")} – ${formatDate(range.to, "short")}`} icon={Scale} tone="ok" />
-        <Stat label="Expenses" value={formatEUR(pl.expenseTotal)} hint="Wages, rent and other costs" tone="neutral" />
+        <Stat label="Revenue" value={formatEUR(pl.revenueTotal)} hint={change(pl.revenueTotal, previous.revenueTotal)} icon={Scale} tone="ok" />
+        <Stat label="Expenses" value={formatEUR(pl.expenseTotal)} hint={change(pl.expenseTotal, previous.expenseTotal)} tone="neutral" />
         <Stat
           label="Result"
           value={formatEUR(pl.result)}
-          hint={pl.result >= 0 ? "Profit before tax" : "Loss before tax"}
+          hint={change(pl.result, previous.result)}
           tone={pl.result >= 0 ? "accent" : "danger"}
         />
       </div>

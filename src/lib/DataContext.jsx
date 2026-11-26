@@ -14,6 +14,9 @@ const EMPTY = {
   ledgerAccounts: [],
   ledgerEntries: [],
   ledgerInvoices: [],
+  salesItems: [],
+  quotations: [],
+  contracts: [],
   activity: [],
   settings: null,
 };
@@ -39,6 +42,9 @@ export function DataProvider({ children }) {
     next.ledgerAccounts = next.ledgerAccounts.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
     next.ledgerEntries = next.ledgerEntries.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.ledgerInvoices = next.ledgerInvoices.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.salesItems = next.salesItems.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+    next.quotations = next.quotations.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.contracts = next.contracts.sort((a, b) => String(a.nextRunDate || "").localeCompare(String(b.nextRunDate || "")));
     next.activity = next.activity.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     setData(next);
     return next;
@@ -130,6 +136,9 @@ export function DataProvider({ children }) {
       ledgerAccounts: data.ledgerAccounts,
       ledgerEntries: data.ledgerEntries,
       ledgerInvoices: data.ledgerInvoices,
+      salesItems: data.salesItems,
+      quotations: data.quotations,
+      contracts: data.contracts,
       activity: data.activity,
       settings: data.settings,
       save,

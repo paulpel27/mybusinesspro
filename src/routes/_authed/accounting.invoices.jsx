@@ -10,28 +10,18 @@ import Loading from "@/components/neo/Loading";
 import InvoiceDialog from "@/components/accounting/InvoiceDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
-import { agingBuckets, buildInvoiceEntries, daysOverdue, invoiceTotal, todayIso } from "@/lib/accounting";
+import { agingBuckets, buildInvoiceEntries, daysOverdue, documentTotals, isOutstanding, todayIso } from "@/lib/accounting";
 
-export const Route = createFileRoute("/_authed/accounting/invoices")({ component: InvoicesPage });
+export const Route = createFileRoute("/_authed/accounting/invoices")({ component: PurchaseInvoicesPage });
 
 const FILTERS = [
   { value: "all", label: "All" },
   { value: "open", label: "Open" },
-  { value: "sales", label: "Sales" },
-  { value: "purchase", label: "Purchase" },
+  { value: "overdue", label: "Overdue" },
   { value: "paid", label: "Paid" },
 ];
 
-function AgingRow({ label, value, tone }) {
-  return (
-    <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="text-[color:var(--neo-ink-soft)]">{label}</span>
-      <span className={`font-semibold tnum ${tone}`}>{formatEUR(value)}</span>
-    </div>
-  );
-}
-
-function InvoicesPage() {
+function PurchaseInvoicesPage() {
   const { ledgerInvoices, ledgerEntries, ready, save, removeRecord, logActivity } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -40,20 +30,21 @@ function InvoicesPage() {
   if (!ready) return <Loading />;
 
   const today = todayIso();
-  const sales = ledgerInvoices.filter((invoice) => invoice.type === "sales");
   const purchases = ledgerInvoices.filter((invoice) => invoice.type === "purchase");
-  const receivable = agingBuckets(sales, today);
-  const payable = agingBuckets(purchases, today);
-  const filtered = ledgerInvoices.filter((invoice) => {
+  const open = purchases.filter(isOutstanding);
+  const overdue = open.filter((invoice) => invoice.dueDate && invoice.dueDate < today);
+  const aging = agingBuckets(purchases, today);
+  const paidThisYear = purchases.filter((invoice) => invoice.status === "paid" && String(invoice.date).slice(0, 4) === today.slice(0, 4));
+
+  const filtered = purchases.filter((invoice) => {
     if (filter === "all") return true;
-    if (filter === "open") return invoice.status !== "paid";
-    if (filter === "paid") return invoice.status === "paid";
-    return invoice.type === filter;
+    if (filter === "open") return isOutstanding(invoice);
+    if (filter === "overdue") return isOutstanding(invoice) && invoice.dueDate && invoice.dueDate < today;
+    return invoice.status === "paid";
   });
 
   const repost = async (invoice) => {
-    const existing = ledgerEntries.filter((entry) => entry.sourceId === invoice.id);
-    for (const entry of existing) {
+    for (const entry of ledgerEntries.filter((item) => item.sourceId === invoice.id)) {
       await removeRecord("ledgerEntries", entry.id);
     }
     for (const entry of buildInvoiceEntries(invoice)) {
@@ -64,7 +55,7 @@ function InvoicesPage() {
   const markPaid = async (invoice) => {
     const saved = await save("ledgerInvoices", { ...invoice, status: "paid", paidDate: today });
     await repost(saved);
-    await logActivity(`Invoice ${saved.number} marked as paid`, "ledger");
+    await logActivity(`Purchase invoice ${saved.number} marked as paid`, "ledger");
   };
 
   const removeInvoice = async (invoice) => {
@@ -79,49 +70,42 @@ function InvoicesPage() {
     <div className="space-y-6 neo-rise">
       <PageHeader
         eyebrow="Accounting"
-        title="Invoices"
-        description="Sales and purchase invoices, posted to debtors and creditors with their VAT."
+        title="Purchase invoices"
+        description="Supplier invoices, booked to creditors with their VAT. Marking one paid books the bank payment."
       >
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> New invoice
+          <Plus className="h-4 w-4" /> New purchase invoice
         </button>
       </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Open receivables" value={formatEUR(receivable.total)} hint={`${sales.filter((invoice) => invoice.status !== "paid").length} unpaid invoices`} tone="accent" />
-        <Stat label="Overdue receivables" value={formatEUR(receivable.overdue)} hint="Past the due date" tone={receivable.overdue ? "danger" : "ok"} />
-        <Stat label="Open payables" value={formatEUR(payable.total)} hint={`${purchases.filter((invoice) => invoice.status !== "paid").length} unpaid invoices`} tone="warn" />
-        <Stat label="Overdue payables" value={formatEUR(payable.overdue)} hint="Past the due date" tone={payable.overdue ? "danger" : "ok"} />
+        <Stat label="Open payables" value={formatEUR(aging.total)} hint={`${open.length} unpaid invoices`} tone="warn" />
+        <Stat label="Overdue" value={formatEUR(aging.overdue)} hint={`${overdue.length} past the due date`} tone={overdue.length ? "danger" : "ok"} />
+        <Stat label="Paid this year" value={formatEUR(paidThisYear.reduce((sum, invoice) => sum + documentTotals(invoice).total, 0))} hint={`${paidThisYear.length} invoices`} tone="ok" />
+        <Stat label="Suppliers" value={new Set(purchases.map((invoice) => invoice.contactName)).size} hint="In the register" tone="accent" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Receivables aging" description="Outstanding sales invoices by age.">
-          <div className="space-y-2">
-            <AgingRow label="Current" value={receivable.current} />
-            <AgingRow label="1–30 days" value={receivable.d30} />
-            <AgingRow label="31–60 days" value={receivable.d60} />
-            <AgingRow label="Over 60 days" value={receivable.older} tone="text-[color:var(--neo-danger)]" />
-            <div className="border-t border-white/60 pt-2">
-              <AgingRow label="Total open" value={receivable.total} tone="text-[color:var(--neo-ink)]" />
+      <Section title="Payables aging" description="Outstanding supplier invoices by age.">
+        <div className="grid gap-2 sm:grid-cols-4">
+          {[
+            { label: "Current", value: aging.current },
+            { label: "1–30 days", value: aging.d30 },
+            { label: "31–60 days", value: aging.d60 },
+            { label: "Over 60 days", value: aging.older },
+          ].map((row) => (
+            <div key={row.label} className="rounded-xl neo-inset-sm p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--neo-ink-soft)]">{row.label}</p>
+              <p className={`mt-1 text-sm font-semibold tnum ${row.label === "Over 60 days" && row.value ? "text-[color:var(--neo-danger)]" : "text-[color:var(--neo-ink)]"}`}>
+                {formatEUR(row.value)}
+              </p>
             </div>
-          </div>
-        </Section>
-        <Section title="Payables aging" description="Outstanding purchase invoices by age.">
-          <div className="space-y-2">
-            <AgingRow label="Current" value={payable.current} />
-            <AgingRow label="1–30 days" value={payable.d30} />
-            <AgingRow label="31–60 days" value={payable.d60} />
-            <AgingRow label="Over 60 days" value={payable.older} tone="text-[color:var(--neo-danger)]" />
-            <div className="border-t border-white/60 pt-2">
-              <AgingRow label="Total open" value={payable.total} tone="text-[color:var(--neo-ink)]" />
-            </div>
-          </div>
-        </Section>
-      </div>
+          ))}
+        </div>
+      </Section>
 
       <Section
-        title="All invoices"
-        description="Newest first. Marking an invoice paid books the bank receipt or payment."
+        title="Supplier invoices"
+        description="Newest first."
         action={
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((item) => (
@@ -142,11 +126,11 @@ function InvoicesPage() {
         {filtered.length === 0 ? (
           <EmptyState
             icon={FileText}
-            title="No invoices here"
-            description="Book a sales or purchase invoice to start the receivables and payables."
+            title="No purchase invoices"
+            description="Book a supplier invoice to keep the payables up to date."
             action={
               <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn px-4 py-2 text-xs font-semibold">
-                New invoice
+                New purchase invoice
               </button>
             }
           />
@@ -154,24 +138,22 @@ function InvoicesPage() {
           <ul className="space-y-1.5">
             {filtered.map((invoice) => {
               const days = daysOverdue(invoice, today);
-              const open = invoice.status !== "paid";
+              const openInvoice = isOutstanding(invoice);
               return (
-                <li key={invoice.id} className="flex flex-wrap items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/40">
-                  <Badge tone={invoice.type === "sales" ? "accent" : "neutral"}>{invoice.type === "sales" ? "Sales" : "Purchase"}</Badge>
+                <li key={invoice.id} className="flex flex-wrap items-center gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-white/40">
+                  <span className="w-24 shrink-0 text-[11px] tnum text-[color:var(--neo-ink-soft)]">{invoice.number}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[color:var(--neo-ink)]">
-                      {invoice.number} · {invoice.contactName}
-                    </p>
+                    <p className="truncate text-sm font-semibold text-[color:var(--neo-ink)]">{invoice.contactName}</p>
                     <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">
-                      {invoice.description} · {formatDate(invoice.date, "short")}
+                      {formatDate(invoice.date, "short")}
                       {invoice.dueDate ? ` · due ${formatDate(invoice.dueDate, "short")}` : ""}
                     </p>
                   </div>
-                  {open && days > 0 ? <Badge tone="danger">{days}d overdue</Badge> : null}
-                  <span className="shrink-0 text-xs font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(invoiceTotal(invoice), 2)}</span>
-                  <Badge tone={open ? "warn" : "ok"}>{open ? "Open" : "Paid"}</Badge>
+                  {openInvoice && days > 0 ? <Badge tone="danger">{days}d overdue</Badge> : null}
+                  <Badge tone={openInvoice ? "warn" : "ok"}>{openInvoice ? "Open" : "Paid"}</Badge>
+                  <span className="shrink-0 text-xs font-semibold tnum text-[color:var(--neo-ink)]">{formatEUR(documentTotals(invoice).total, 2)}</span>
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {open ? (
+                    {openInvoice ? (
                       <button type="button" onClick={() => markPaid(invoice)} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
                         Mark paid
                       </button>
@@ -194,12 +176,8 @@ function InvoicesPage() {
         )}
       </Section>
 
-      <InvoiceDialog open={dialogOpen} onOpenChange={setDialogOpen} type="sales" />
-      <InvoiceDialog
-        open={Boolean(editing)}
-        onOpenChange={(value) => setEditing(value ? editing : null)}
-        record={editing}
-      />
+      <InvoiceDialog open={dialogOpen} onOpenChange={setDialogOpen} type="purchase" />
+      <InvoiceDialog open={Boolean(editing)} onOpenChange={(value) => setEditing(value ? editing : null)} record={editing} />
     </div>
   );
 }

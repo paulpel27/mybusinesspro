@@ -6,9 +6,10 @@ import Stat from "@/components/neo/Stat";
 import Badge from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
+import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useData } from "@/lib/DataContext";
-import { formatDate, formatEUR, formatNumber } from "@/lib/format";
-import { JOURNALS, businessMonitor, periodRange, todayIso } from "@/lib/accounting";
+import { formatDate, formatEUR, formatNumber, formatPercent } from "@/lib/format";
+import { JOURNALS, businessMonitor, financialKpis, monthlyFinancials, periodRange, todayIso } from "@/lib/accounting";
 
 export const Route = createFileRoute("/_authed/accounting/")({ component: AccountingPage });
 
@@ -49,6 +50,8 @@ function AccountingPage() {
   const monitor = businessMonitor(ledgerAccounts, ledgerEntries, ledgerInvoices, year, today);
   const quarter = periodRange(year, Math.floor(now.getMonth() / 3) + 1);
   const recent = ledgerEntries.slice(0, 6);
+  const kpis = financialKpis(ledgerAccounts, ledgerEntries, ledgerInvoices, year, today);
+  const monthly = monthlyFinancials(ledgerAccounts, ledgerEntries, year, today);
 
   return (
     <div className="space-y-6 neo-rise">
@@ -116,6 +119,36 @@ function AccountingPage() {
               tone={monitor.payable.overdue > 0 ? "warn" : "neutral"}
             />
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Working capital" value={formatEUR(kpis.workingCapital)} hint="Assets minus liabilities" tone="neutral" />
+            <Stat label="Solvency" value={formatPercent(kpis.solvency)} hint="Equity as share of assets" tone={kpis.solvency > 25 ? "ok" : "warn"} />
+            <Stat label="Profitability" value={formatPercent(kpis.profitability)} hint="Result as share of revenue" tone={kpis.profitability >= 0 ? "ok" : "danger"} />
+            <Stat label="DSO" value={`${formatNumber(kpis.dso, 0)} d`} hint="Days sales outstanding" tone={kpis.dso > 30 ? "warn" : "ok"} />
+          </div>
+
+          <Section title="Revenue and result per month" description="Booked revenue, expenses and the monthly result.">
+            {monthly.length === 0 ? (
+              <EmptyState title="No months booked" description="Post entries to see the trend." />
+            ) : (
+              <div className="h-[280px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={monthly} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.3)" strokeDasharray="3 6" />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#6d788c" }} />
+                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#9aa4b6" }} tickFormatter={(value) => `${Math.round(value / 1000)}k`} />
+                    <Tooltip
+                      contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 12px 30px rgba(42,50,68,0.16)", fontSize: 12 }}
+                      formatter={(value, name) => [formatEUR(value), name]}
+                    />
+                    <Bar dataKey="revenue" name="Revenue" fill="#4c63d2" radius={[6, 6, 0, 0]} barSize={16} />
+                    <Bar dataKey="expenses" name="Expenses" fill="#cbd4e6" radius={[6, 6, 0, 0]} barSize={16} />
+                    <Line type="monotone" dataKey="result" name="Result" stroke="#2f9e7a" strokeWidth={2.5} dot={{ r: 3, fill: "#2f9e7a" }} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </Section>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Section

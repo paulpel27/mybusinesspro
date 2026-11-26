@@ -1,5 +1,5 @@
 const DB_NAME = "mybusiness";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 export const STORES = [
   "employees",
@@ -11,6 +11,9 @@ export const STORES = [
   "ledgerAccounts",
   "ledgerEntries",
   "ledgerInvoices",
+  "salesItems",
+  "quotations",
+  "contracts",
   "activity",
   "settings",
 ];
