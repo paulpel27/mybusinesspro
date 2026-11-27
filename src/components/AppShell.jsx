@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   BarChart3,
   Book,
   BookOpen,
@@ -29,6 +30,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PullToRefresh from "@/components/mobile/PullToRefresh";
+import TabBar from "@/components/mobile/TabBar";
 
 const NAV = [
   {
@@ -88,6 +91,14 @@ const NAV = [
   },
 ];
 
+const NAV_ITEMS = NAV.flatMap((section) => section.items);
+
+function pageTitle(pathname) {
+  const matches = NAV_ITEMS.filter((item) => item.to !== "/" && (pathname === item.to || pathname.startsWith(`${item.to}/`)));
+  matches.sort((a, b) => b.to.length - a.to.length);
+  return matches[0]?.label ?? "Workspace";
+}
+
 function NavList({ pathname, onNavigate }) {
   return (
     <nav className="flex flex-1 flex-col gap-4 overflow-y-auto neo-scroll px-1 py-2">
@@ -142,6 +153,13 @@ function Brand() {
 export default function AppShell({ children }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const isRoot = pathname === "/";
+
+  const goBack = () => {
+    if (router.history.length > 1) router.history.back();
+    else router.navigate({ to: "/" });
+  };
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -160,19 +178,28 @@ export default function AppShell({ children }) {
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/40 bg-[color:var(--neo-bg)]/85 px-4 py-3 backdrop-blur-xl md:hidden">
-        <Brand />
-        <button type="button" onClick={() => setOpen(true)} className="neo-btn h-10 w-10" aria-label="Open menu">
+      {/* Mobile top bar: brand on the root page, back + title deeper in */}
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/40 bg-[color:var(--neo-bg)]/85 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur-xl md:hidden">
+        {isRoot ? (
+          <Brand />
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            <button type="button" onClick={goBack} className="neo-btn h-10 w-10 shrink-0" aria-label="Go back">
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <p className="truncate font-heading text-[15px] font-semibold text-[color:var(--neo-ink)]">{pageTitle(pathname)}</p>
+          </div>
+        )}
+        <button type="button" onClick={() => setOpen(true)} className="neo-btn h-10 w-10 shrink-0" aria-label="Open menu">
           <Menu className="h-4 w-4" />
         </button>
       </div>
 
       {/* Mobile drawer */}
       {open ? (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-[#1c2333]/25 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[320px] flex-col gap-6 bg-[color:var(--neo-bg)] px-5 py-6 shadow-2xl">
+        <div className="fixed inset-0 z-[60] md:hidden">
+          <div className="absolute inset-0 bg-[color:var(--neo-overlay)] backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-[320px] flex-col gap-6 bg-[color:var(--neo-bg)] px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)] shadow-2xl">
             <div className="flex items-center justify-between">
               <Brand />
               <button type="button" onClick={() => setOpen(false)} className="neo-btn h-9 w-9" aria-label="Close menu">
@@ -184,9 +211,13 @@ export default function AppShell({ children }) {
         </div>
       ) : null}
 
-      <main className="min-w-0 flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+      <main className="min-w-0 flex-1 px-4 pb-[calc(env(safe-area-inset-bottom)+6.25rem)] pt-5 sm:px-6 md:pb-14 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-[1180px]">
+          <PullToRefresh>{children}</PullToRefresh>
+        </div>
       </main>
+
+      <TabBar />
     </div>
   );
 }

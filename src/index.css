@@ -34,6 +34,7 @@
     --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+    /* neomorphic palette */
     --neo-bg: #e8ecf3;
     --neo-bg-soft: #eef2f8;
     --neo-ink: #2a3244;
@@ -44,6 +45,53 @@
     --neo-warn: #c4832a;
     --neo-danger: #c94f66;
 
+    /* neomorphic surfaces */
+    --neo-surface: linear-gradient(152deg, #f1f5fa 0%, #e5eaf2 100%);
+    --neo-surface-sm: linear-gradient(152deg, #f1f5fa 0%, #e6ebf3 100%);
+    --neo-surface-inset: #e5eaf2;
+    --neo-accent-surface: linear-gradient(152deg, #5b73e6 0%, #3f52bd 100%);
+    --neo-input-bg: #e5eaf2;
+    --neo-input-placeholder: #9aa4b6;
+    --neo-input-focus-ring: rgba(76, 99, 210, 0.35);
+    --neo-gradient:
+      radial-gradient(1100px 620px at 8% -12%, rgba(255, 255, 255, 0.85), transparent 62%),
+      radial-gradient(900px 520px at 102% -4%, rgba(76, 99, 210, 0.1), transparent 58%),
+      radial-gradient(700px 500px at 50% 115%, rgba(255, 255, 255, 0.6), transparent 60%);
+
+    /* neomorphic shadows */
+    --neo-shadow-panel: 10px 10px 26px rgba(157, 171, 193, 0.45), -10px -10px 26px rgba(255, 255, 255, 0.92);
+    --neo-shadow-panel-sm: 6px 6px 16px rgba(157, 171, 193, 0.42), -6px -6px 16px rgba(255, 255, 255, 0.9);
+    --neo-shadow-inset: inset 5px 5px 12px rgba(157, 171, 193, 0.5), inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+    --neo-shadow-inset-sm: inset 3px 3px 8px rgba(157, 171, 193, 0.48), inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+    --neo-shadow-input: inset 4px 4px 9px rgba(157, 171, 193, 0.48), inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+    --neo-shadow-input-focus:
+      inset 4px 4px 9px rgba(157, 171, 193, 0.45), inset -4px -4px 9px rgba(255, 255, 255, 0.92),
+      0 0 0 2px var(--neo-input-focus-ring);
+    --neo-shadow-btn: 6px 6px 15px rgba(157, 171, 193, 0.48), -6px -6px 15px rgba(255, 255, 255, 0.95);
+    --neo-shadow-btn-hover: 8px 8px 20px rgba(157, 171, 193, 0.55), -8px -8px 20px rgba(255, 255, 255, 0.98);
+    --neo-shadow-btn-active: inset 4px 4px 10px rgba(157, 171, 193, 0.6), inset -4px -4px 10px rgba(255, 255, 255, 0.9);
+    --neo-shadow-accent-btn: 7px 7px 18px rgba(76, 99, 210, 0.42), -6px -6px 15px rgba(255, 255, 255, 0.85);
+    --neo-shadow-accent-btn-hover: 9px 9px 22px rgba(76, 99, 210, 0.5), -7px -7px 17px rgba(255, 255, 255, 0.9);
+    --neo-shadow-accent-btn-active:
+      inset 4px 4px 10px rgba(30, 44, 110, 0.45), inset -4px -4px 10px rgba(120, 145, 255, 0.4);
+
+    /* chips */
+    --neo-chip-neutral-bg: #e2e7ef;
+    --neo-chip-neutral-ink: #5c6779;
+    --neo-chip-neutral-shadow: inset 1px 1px 3px rgba(157, 171, 193, 0.4);
+    --neo-chip-accent-bg: #dfe5fb;
+    --neo-chip-accent-ink: #3a4aa8;
+    --neo-chip-ok-bg: #dcefe7;
+    --neo-chip-ok-ink: #23775b;
+    --neo-chip-warn-bg: #f6ebd6;
+    --neo-chip-warn-ink: #97641c;
+    --neo-chip-danger-bg: #f7dde2;
+    --neo-chip-danger-ink: #a43b50;
+
+    --neo-divider: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+    --neo-scroll-thumb: rgba(157, 171, 193, 0.5);
+    --neo-overlay: rgba(28, 35, 51, 0.25);
+
     --sidebar-background: 220 26% 94%;
     --sidebar-foreground: 222 25% 20%;
     --sidebar-primary: 232 60% 56%;
@@ -52,6 +100,190 @@
     --sidebar-accent-foreground: 222 25% 20%;
     --sidebar-border: 220 18% 85%;
     --sidebar-ring: 232 60% 56%;
+  }
+
+  /* Explicit dark mode (Android WebView / system setting applied by the theme provider) */
+  .dark {
+    --background: 222 24% 11%;
+    --foreground: 220 20% 92%;
+    --card: 222 22% 15%;
+    --card-foreground: 220 20% 92%;
+    --popover: 222 22% 16%;
+    --popover-foreground: 220 20% 92%;
+    --primary: 232 72% 70%;
+    --primary-foreground: 222 32% 10%;
+    --secondary: 222 18% 21%;
+    --secondary-foreground: 220 18% 90%;
+    --muted: 222 18% 21%;
+    --muted-foreground: 220 12% 66%;
+    --accent: 222 18% 23%;
+    --accent-foreground: 220 18% 90%;
+    --destructive: 350 62% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 16% 26%;
+    --input: 222 16% 26%;
+    --ring: 232 72% 70%;
+    --chart-1: 232 72% 70%;
+    --chart-2: 168 45% 55%;
+    --chart-3: 38 80% 62%;
+    --chart-4: 275 50% 70%;
+    --chart-5: 350 60% 66%;
+
+    --neo-bg: #12161f;
+    --neo-bg-soft: #171d29;
+    --neo-ink: #e8edf7;
+    --neo-ink-soft: #98a4ba;
+    --neo-line: rgba(148, 163, 184, 0.22);
+    --neo-accent: #8b9cf5;
+    --neo-ok: #4ec49b;
+    --neo-warn: #e0a44f;
+    --neo-danger: #ef7d92;
+
+    --neo-surface: linear-gradient(152deg, #1e2534 0%, #161b26 100%);
+    --neo-surface-sm: linear-gradient(152deg, #1f2636 0%, #171c27 100%);
+    --neo-surface-inset: #151a24;
+    --neo-accent-surface: linear-gradient(152deg, #6d84ee 0%, #4155c4 100%);
+    --neo-input-bg: #141924;
+    --neo-input-placeholder: #6f7b90;
+    --neo-input-focus-ring: rgba(139, 156, 245, 0.45);
+    --neo-gradient:
+      radial-gradient(1100px 620px at 8% -12%, rgba(94, 116, 220, 0.16), transparent 62%),
+      radial-gradient(900px 520px at 102% -4%, rgba(76, 99, 210, 0.18), transparent 58%),
+      radial-gradient(700px 500px at 50% 115%, rgba(140, 160, 255, 0.08), transparent 60%);
+
+    --neo-shadow-panel: 10px 10px 26px rgba(0, 0, 0, 0.55), -10px -10px 26px rgba(255, 255, 255, 0.04);
+    --neo-shadow-panel-sm: 6px 6px 16px rgba(0, 0, 0, 0.5), -6px -6px 16px rgba(255, 255, 255, 0.035);
+    --neo-shadow-inset: inset 5px 5px 12px rgba(0, 0, 0, 0.55), inset -5px -5px 12px rgba(255, 255, 255, 0.045);
+    --neo-shadow-inset-sm: inset 3px 3px 8px rgba(0, 0, 0, 0.5), inset -3px -3px 8px rgba(255, 255, 255, 0.04);
+    --neo-shadow-input: inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.04);
+    --neo-shadow-input-focus:
+      inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.04),
+      0 0 0 2px var(--neo-input-focus-ring);
+    --neo-shadow-btn: 6px 6px 15px rgba(0, 0, 0, 0.5), -6px -6px 15px rgba(255, 255, 255, 0.045);
+    --neo-shadow-btn-hover: 8px 8px 20px rgba(0, 0, 0, 0.58), -8px -8px 20px rgba(255, 255, 255, 0.06);
+    --neo-shadow-btn-active: inset 4px 4px 10px rgba(0, 0, 0, 0.6), inset -4px -4px 10px rgba(255, 255, 255, 0.05);
+    --neo-shadow-accent-btn: 7px 7px 18px rgba(0, 0, 0, 0.5), -6px -6px 15px rgba(255, 255, 255, 0.05);
+    --neo-shadow-accent-btn-hover: 9px 9px 22px rgba(0, 0, 0, 0.58), -7px -7px 17px rgba(255, 255, 255, 0.06);
+    --neo-shadow-accent-btn-active:
+      inset 4px 4px 10px rgba(10, 16, 40, 0.6), inset -4px -4px 10px rgba(120, 145, 255, 0.35);
+
+    --neo-chip-neutral-bg: #232a3a;
+    --neo-chip-neutral-ink: #aab6cb;
+    --neo-chip-neutral-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.45);
+    --neo-chip-accent-bg: #2a3260;
+    --neo-chip-accent-ink: #b9c4ff;
+    --neo-chip-ok-bg: #1c3a31;
+    --neo-chip-ok-ink: #74d9b2;
+    --neo-chip-warn-bg: #3a2f1c;
+    --neo-chip-warn-ink: #e9be7c;
+    --neo-chip-danger-bg: #3a2029;
+    --neo-chip-danger-ink: #f3a0b0;
+
+    --neo-divider: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.3), transparent);
+    --neo-scroll-thumb: rgba(148, 163, 184, 0.4);
+    --neo-overlay: rgba(4, 7, 14, 0.6);
+
+    --sidebar-background: 222 24% 12%;
+    --sidebar-foreground: 220 18% 88%;
+    --sidebar-primary: 232 72% 70%;
+    --sidebar-primary-foreground: 222 32% 10%;
+    --sidebar-accent: 222 18% 21%;
+    --sidebar-accent-foreground: 220 18% 90%;
+    --sidebar-border: 222 16% 26%;
+    --sidebar-ring: 232 72% 70%;
+  }
+
+  /* Android follows the system setting until the theme provider sets a class. */
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --background: 222 24% 11%;
+      --foreground: 220 20% 92%;
+      --card: 222 22% 15%;
+      --card-foreground: 220 20% 92%;
+      --popover: 222 22% 16%;
+      --popover-foreground: 220 20% 92%;
+      --primary: 232 72% 70%;
+      --primary-foreground: 222 32% 10%;
+      --secondary: 222 18% 21%;
+      --secondary-foreground: 220 18% 90%;
+      --muted: 222 18% 21%;
+      --muted-foreground: 220 12% 66%;
+      --accent: 222 18% 23%;
+      --accent-foreground: 220 18% 90%;
+      --destructive: 350 62% 60%;
+      --destructive-foreground: 0 0% 100%;
+      --border: 222 16% 26%;
+      --input: 222 16% 26%;
+      --ring: 232 72% 70%;
+      --chart-1: 232 72% 70%;
+      --chart-2: 168 45% 55%;
+      --chart-3: 38 80% 62%;
+      --chart-4: 275 50% 70%;
+      --chart-5: 350 60% 66%;
+
+      --neo-bg: #12161f;
+      --neo-bg-soft: #171d29;
+      --neo-ink: #e8edf7;
+      --neo-ink-soft: #98a4ba;
+      --neo-line: rgba(148, 163, 184, 0.22);
+      --neo-accent: #8b9cf5;
+      --neo-ok: #4ec49b;
+      --neo-warn: #e0a44f;
+      --neo-danger: #ef7d92;
+
+      --neo-surface: linear-gradient(152deg, #1e2534 0%, #161b26 100%);
+      --neo-surface-sm: linear-gradient(152deg, #1f2636 0%, #171c27 100%);
+      --neo-surface-inset: #151a24;
+      --neo-accent-surface: linear-gradient(152deg, #6d84ee 0%, #4155c4 100%);
+      --neo-input-bg: #141924;
+      --neo-input-placeholder: #6f7b90;
+      --neo-input-focus-ring: rgba(139, 156, 245, 0.45);
+      --neo-gradient:
+        radial-gradient(1100px 620px at 8% -12%, rgba(94, 116, 220, 0.16), transparent 62%),
+        radial-gradient(900px 520px at 102% -4%, rgba(76, 99, 210, 0.18), transparent 58%),
+        radial-gradient(700px 500px at 50% 115%, rgba(140, 160, 255, 0.08), transparent 60%);
+
+      --neo-shadow-panel: 10px 10px 26px rgba(0, 0, 0, 0.55), -10px -10px 26px rgba(255, 255, 255, 0.04);
+      --neo-shadow-panel-sm: 6px 6px 16px rgba(0, 0, 0, 0.5), -6px -6px 16px rgba(255, 255, 255, 0.035);
+      --neo-shadow-inset: inset 5px 5px 12px rgba(0, 0, 0, 0.55), inset -5px -5px 12px rgba(255, 255, 255, 0.045);
+      --neo-shadow-inset-sm: inset 3px 3px 8px rgba(0, 0, 0, 0.5), inset -3px -3px 8px rgba(255, 255, 255, 0.04);
+      --neo-shadow-input: inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.04);
+      --neo-shadow-input-focus:
+        inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.04),
+        0 0 0 2px var(--neo-input-focus-ring);
+      --neo-shadow-btn: 6px 6px 15px rgba(0, 0, 0, 0.5), -6px -6px 15px rgba(255, 255, 255, 0.045);
+      --neo-shadow-btn-hover: 8px 8px 20px rgba(0, 0, 0, 0.58), -8px -8px 20px rgba(255, 255, 255, 0.06);
+      --neo-shadow-btn-active: inset 4px 4px 10px rgba(0, 0, 0, 0.6), inset -4px -4px 10px rgba(255, 255, 255, 0.05);
+      --neo-shadow-accent-btn: 7px 7px 18px rgba(0, 0, 0, 0.5), -6px -6px 15px rgba(255, 255, 255, 0.05);
+      --neo-shadow-accent-btn-hover: 9px 9px 22px rgba(0, 0, 0, 0.58), -7px -7px 17px rgba(255, 255, 255, 0.06);
+      --neo-shadow-accent-btn-active:
+        inset 4px 4px 10px rgba(10, 16, 40, 0.6), inset -4px -4px 10px rgba(120, 145, 255, 0.35);
+
+      --neo-chip-neutral-bg: #232a3a;
+      --neo-chip-neutral-ink: #aab6cb;
+      --neo-chip-neutral-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.45);
+      --neo-chip-accent-bg: #2a3260;
+      --neo-chip-accent-ink: #b9c4ff;
+      --neo-chip-ok-bg: #1c3a31;
+      --neo-chip-ok-ink: #74d9b2;
+      --neo-chip-warn-bg: #3a2f1c;
+      --neo-chip-warn-ink: #e9be7c;
+      --neo-chip-danger-bg: #3a2029;
+      --neo-chip-danger-ink: #f3a0b0;
+
+      --neo-divider: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.3), transparent);
+      --neo-scroll-thumb: rgba(148, 163, 184, 0.4);
+      --neo-overlay: rgba(4, 7, 14, 0.6);
+
+      --sidebar-background: 222 24% 12%;
+      --sidebar-foreground: 220 18% 88%;
+      --sidebar-primary: 232 72% 70%;
+      --sidebar-primary-foreground: 222 32% 10%;
+      --sidebar-accent: 222 18% 21%;
+      --sidebar-accent-foreground: 220 18% 90%;
+      --sidebar-border: 222 16% 26%;
+      --sidebar-ring: 232 72% 70%;
+    }
   }
 }
 
@@ -62,18 +294,28 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    background-color: hsl(var(--background));
+    overscroll-behavior: none;
   }
 
   body {
-    @apply bg-background text-foreground font-body;
-    background-image:
-      radial-gradient(1100px 620px at 8% -12%, rgba(255, 255, 255, 0.85), transparent 62%),
-      radial-gradient(900px 520px at 102% -4%, rgba(76, 99, 210, 0.1), transparent 58%),
-      radial-gradient(700px 500px at 50% 115%, rgba(255, 255, 255, 0.6), transparent 60%);
-    background-attachment: fixed;
+    @apply text-foreground font-body;
+    background-color: transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  /* Fixed gradient layer instead of background-attachment: fixed, so the
+     sticky mobile header does not jump while scrolling in a WebView. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--neo-gradient);
   }
 
   h1,
@@ -87,39 +329,71 @@
   ::selection {
     background: rgba(76, 99, 210, 0.18);
   }
+
+  /* Touch surfaces must not select or show the iOS/Android callout menu. */
+  button,
+  a,
+  nav,
+  label,
+  summary,
+  .neo-btn,
+  .chip,
+  [data-calendar-grid] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Record text, notes and table content stay selectable. */
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  .selectable,
+  table,
+  th,
+  td,
+  caption,
+  p,
+  dd,
+  dt,
+  blockquote {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* Scrollable panels and tables keep their own scroll instead of chaining. */
+  .neo-scroll,
+  .overflow-auto,
+  .overflow-x-auto,
+  .overflow-y-auto {
+    overscroll-behavior: contain;
+  }
 }
 
 @layer components {
   .neo-panel {
-    background: linear-gradient(152deg, #f1f5fa 0%, #e5eaf2 100%);
+    background: var(--neo-surface);
     border-radius: 26px;
-    box-shadow:
-      10px 10px 26px rgba(157, 171, 193, 0.45),
-      -10px -10px 26px rgba(255, 255, 255, 0.92);
+    box-shadow: var(--neo-shadow-panel);
   }
 
   .neo-panel-sm {
-    background: linear-gradient(152deg, #f1f5fa 0%, #e6ebf3 100%);
+    background: var(--neo-surface-sm);
     border-radius: 18px;
-    box-shadow:
-      6px 6px 16px rgba(157, 171, 193, 0.42),
-      -6px -6px 16px rgba(255, 255, 255, 0.9);
+    box-shadow: var(--neo-shadow-panel-sm);
   }
 
   .neo-inset {
-    background: #e5eaf2;
+    background: var(--neo-surface-inset);
     border-radius: 18px;
-    box-shadow:
-      inset 5px 5px 12px rgba(157, 171, 193, 0.5),
-      inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+    box-shadow: var(--neo-shadow-inset);
   }
 
   .neo-inset-sm {
-    background: #e5eaf2;
+    background: var(--neo-surface-inset);
     border-radius: 12px;
-    box-shadow:
-      inset 3px 3px 8px rgba(157, 171, 193, 0.48),
-      inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+    box-shadow: var(--neo-shadow-inset-sm);
   }
 
   .neo-btn {
@@ -127,27 +401,21 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: linear-gradient(152deg, #f1f5fa 0%, #e5eaf2 100%);
+    background: var(--neo-surface);
     border-radius: 999px;
     color: var(--neo-ink);
-    box-shadow:
-      6px 6px 15px rgba(157, 171, 193, 0.48),
-      -6px -6px 15px rgba(255, 255, 255, 0.95);
+    box-shadow: var(--neo-shadow-btn);
     transition: box-shadow 0.22s ease, transform 0.22s ease, color 0.22s ease, opacity 0.22s ease;
     cursor: pointer;
   }
 
   .neo-btn:hover {
-    box-shadow:
-      8px 8px 20px rgba(157, 171, 193, 0.55),
-      -8px -8px 20px rgba(255, 255, 255, 0.98);
+    box-shadow: var(--neo-shadow-btn-hover);
     transform: translateY(-1px);
   }
 
   .neo-btn:active {
-    box-shadow:
-      inset 4px 4px 10px rgba(157, 171, 193, 0.6),
-      inset -4px -4px 10px rgba(255, 255, 255, 0.9);
+    box-shadow: var(--neo-shadow-btn-active);
     transform: translateY(0);
   }
 
@@ -158,23 +426,17 @@
   }
 
   .neo-btn-accent {
-    background: linear-gradient(152deg, #5b73e6 0%, #3f52bd 100%);
+    background: var(--neo-accent-surface);
     color: #ffffff;
-    box-shadow:
-      7px 7px 18px rgba(76, 99, 210, 0.42),
-      -6px -6px 15px rgba(255, 255, 255, 0.85);
+    box-shadow: var(--neo-shadow-accent-btn);
   }
 
   .neo-btn-accent:hover {
-    box-shadow:
-      9px 9px 22px rgba(76, 99, 210, 0.5),
-      -7px -7px 17px rgba(255, 255, 255, 0.9);
+    box-shadow: var(--neo-shadow-accent-btn-hover);
   }
 
   .neo-btn-accent:active {
-    box-shadow:
-      inset 4px 4px 10px rgba(30, 44, 110, 0.45),
-      inset -4px -4px 10px rgba(120, 145, 255, 0.4);
+    box-shadow: var(--neo-shadow-accent-btn-active);
   }
 
   .neo-btn-ghost {
@@ -191,28 +453,23 @@
 
   .neo-input {
     width: 100%;
-    background: #e5eaf2;
+    background: var(--neo-input-bg);
     border: 1px solid transparent;
     border-radius: 14px;
     padding: 0.65rem 0.9rem;
     font-size: 0.875rem;
     color: var(--neo-ink);
-    box-shadow:
-      inset 4px 4px 9px rgba(157, 171, 193, 0.48),
-      inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+    box-shadow: var(--neo-shadow-input);
     transition: box-shadow 0.2s ease;
   }
 
   .neo-input::placeholder {
-    color: #9aa4b6;
+    color: var(--neo-input-placeholder);
   }
 
   .neo-input:focus {
     outline: none;
-    box-shadow:
-      inset 4px 4px 9px rgba(157, 171, 193, 0.45),
-      inset -4px -4px 9px rgba(255, 255, 255, 0.92),
-      0 0 0 2px rgba(76, 99, 210, 0.35);
+    box-shadow: var(--neo-shadow-input-focus);
   }
 
   .chip {
@@ -228,34 +485,34 @@
   }
 
   .chip-neutral {
-    background: #e2e7ef;
-    color: #5c6779;
-    box-shadow: inset 1px 1px 3px rgba(157, 171, 193, 0.4);
+    background: var(--neo-chip-neutral-bg);
+    color: var(--neo-chip-neutral-ink);
+    box-shadow: var(--neo-chip-neutral-shadow);
   }
 
   .chip-accent {
-    background: #dfe5fb;
-    color: #3a4aa8;
+    background: var(--neo-chip-accent-bg);
+    color: var(--neo-chip-accent-ink);
   }
 
   .chip-ok {
-    background: #dcefe7;
-    color: #23775b;
+    background: var(--neo-chip-ok-bg);
+    color: var(--neo-chip-ok-ink);
   }
 
   .chip-warn {
-    background: #f6ebd6;
-    color: #97641c;
+    background: var(--neo-chip-warn-bg);
+    color: var(--neo-chip-warn-ink);
   }
 
   .chip-danger {
-    background: #f7dde2;
-    color: #a43b50;
+    background: var(--neo-chip-danger-bg);
+    color: var(--neo-chip-danger-ink);
   }
 
   .neo-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+    background: var(--neo-divider);
   }
 
   .tnum {
@@ -264,7 +521,7 @@
 
   .neo-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(157, 171, 193, 0.6) transparent;
+    scrollbar-color: var(--neo-scroll-thumb) transparent;
   }
 
   .neo-scroll::-webkit-scrollbar {
@@ -273,7 +530,7 @@
   }
 
   .neo-scroll::-webkit-scrollbar-thumb {
-    background: rgba(157, 171, 193, 0.5);
+    background: var(--neo-scroll-thumb);
     border-radius: 999px;
   }
 }
@@ -291,4 +548,49 @@
 
 .neo-rise {
   animation: neo-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Light-only white overlays used by the neomorphic cards. */
+.dark .bg-white\/45,
+.dark .bg-white\/40,
+.dark .bg-white\/35,
+.dark .bg-white\/70 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark .bg-white\/25,
+.dark .bg-white\/20,
+.dark .bg-white\/10 {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+.dark .border-white\/40,
+.dark .border-white\/50,
+.dark .border-white\/60 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .hover\:bg-white\/45:hover,
+.dark .hover\:bg-white\/50:hover,
+.dark .hover\:bg-white\/70:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Mobile / WebView polish: readable type and 44px touch targets. */
+@media (max-width: 767px) {
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] {
+    font-size: 12px;
+  }
+
+  .text-xs:not(.chip) {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  button:has(> svg:only-child),
+  a:has(> svg:only-child) {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

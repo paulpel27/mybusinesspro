@@ -77,19 +77,31 @@ export function DataProvider({ children }) {
       createdAt: record.createdAt || now,
       updatedAt: now,
     };
-    await put(store, saved);
+    // Optimistic: paint the change now, persist after, roll back from storage if
+    // the write fails.
     setData((prev) => {
       const rows = prev[store] || [];
       const exists = rows.some((row) => row.id === saved.id);
       return { ...prev, [store]: exists ? rows.map((row) => (row.id === saved.id ? saved : row)) : [saved, ...rows] };
     });
+    try {
+      await put(store, saved);
+    } catch (e) {
+      await load().catch(() => {});
+      throw e;
+    }
     return saved;
-  }, []);
+  }, [load]);
 
   const removeRecord = useCallback(async (store, id) => {
-    await remove(store, id);
     setData((prev) => ({ ...prev, [store]: (prev[store] || []).filter((row) => row.id !== id) }));
-  }, []);
+    try {
+      await remove(store, id);
+    } catch (e) {
+      await load().catch(() => {});
+      throw e;
+    }
+  }, [load]);
 
   const saveSettings = useCallback(async (patch) => {
     const current = data.settings || {};

@@ -37,7 +37,7 @@ export default function MonthGrid({ cells, days, selected, onSelect }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5" data-calendar-grid>
         {cells.map((cell) => {
           const entries = days[cell.iso] || [];
           const active = cell.iso === selected;
