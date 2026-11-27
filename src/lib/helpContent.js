@@ -43,6 +43,7 @@ export const HELP_MODULES = [
       "Contract dates, gross salary, department, IBAN and citizen number per person",
       "Leave balance, absence history and payslips per employee",
       "Deactivate someone without deleting their history",
+      "Select several people to change status or department, or delete them at once",
     ],
   },
   {
@@ -96,6 +97,7 @@ export const HELP_MODULES = [
     points: [
       "Quotations that become invoices once accepted",
       "Invoices with draft, open and paid status, credit notes and payment reminders",
+      "Select invoices to mark several paid or delete them in one go",
       "Recurring contracts and a sales item catalogue with VAT categories",
     ],
   },

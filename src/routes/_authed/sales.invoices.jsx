@@ -10,6 +10,8 @@ import Loading from "@/components/neo/Loading";
 import InvoiceDialog from "@/components/accounting/InvoiceDialog";
 import ReminderDialog from "@/components/sales/ReminderDialog";
 import InvoiceDocument from "@/components/sales/InvoiceDocument";
+import SelectionBar from "@/components/neo/SelectionBar";
+import useSelection from "@/hooks/useSelection";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { buildInvoiceEntries, documentTotals, invoiceLines, isOutstanding, todayIso } from "@/lib/accounting";
@@ -50,6 +52,7 @@ function SalesInvoicesPage() {
   const [viewing, setViewing] = useState(null);
   const [filter, setFilter] = useState("all");
   const [busy, setBusy] = useState(false);
+  const { selected, isSelected, toggle, clear, selectAll } = useSelection();
   const today = todayIso();
 
   if (!ready) return <Loading />;
@@ -141,6 +144,46 @@ function SalesInvoicesPage() {
     await removeRecord("ledgerInvoices", invoice.id);
   };
 
+  const selectedOpen = sales.filter((invoice) => selected.includes(invoice.id) && isOutstanding(invoice));
+
+  const bulkMarkPaid = async () => {
+    if (!selectedOpen.length) return;
+    setBusy(true);
+    try {
+      for (const invoice of selectedOpen) {
+        const saved = await save("ledgerInvoices", { ...invoice, status: "paid", paidDate: today });
+        await repost(saved);
+      }
+      await logActivity(`${selectedOpen.length} invoice${selectedOpen.length === 1 ? "" : "s"} marked as paid`, "sales");
+      clear();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const bulkDelete = async () => {
+    const targets = sales.filter((invoice) => selected.includes(invoice.id));
+    if (!targets.length) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Delete ${targets.length} invoice${targets.length === 1 ? "" : "s"}? Their ledger entries are removed too.`)
+    )
+      return;
+    setBusy(true);
+    try {
+      for (const invoice of targets) {
+        for (const entry of ledgerEntries.filter((item) => item.sourceId === invoice.id)) {
+          await removeRecord("ledgerEntries", entry.id);
+        }
+        await removeRecord("ledgerInvoices", invoice.id);
+      }
+      await logActivity(`${targets.length} invoice${targets.length === 1 ? "" : "s"} deleted`, "sales");
+      clear();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6 neo-rise">
       <PageHeader
@@ -220,6 +263,27 @@ function SalesInvoicesPage() {
           </div>
         }
       >
+        <SelectionBar
+          count={selected.length}
+          total={filtered.length}
+          onSelectAll={() => selectAll(filtered.map((invoice) => invoice.id))}
+          onClear={clear}
+        >
+          {selectedOpen.length ? (
+            <button type="button" onClick={bulkMarkPaid} disabled={busy} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
+              Mark {selectedOpen.length} paid
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={bulkDelete}
+            disabled={busy}
+            className="neo-btn px-3 py-1.5 text-[11px] font-semibold text-[color:var(--neo-danger)]"
+          >
+            <Trash2 className="h-3 w-3" /> Delete
+          </button>
+        </SelectionBar>
+
         {filtered.length === 0 ? (
           <EmptyState
             icon={FileText}
@@ -239,6 +303,15 @@ function SalesInvoicesPage() {
               const reminders = (invoice.reminders || []).length;
               return (
                 <li key={invoice.id} className="flex flex-wrap items-center gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-white/40">
+                  <label className="grid h-8 w-8 shrink-0 place-items-center">
+                    <input
+                      type="checkbox"
+                      checked={isSelected(invoice.id)}
+                      onChange={() => toggle(invoice.id)}
+                      aria-label={`Select invoice ${invoice.number}`}
+                      className="h-4 w-4 rounded accent-[#4c63d2]"
+                    />
+                  </label>
                   <span className="w-24 shrink-0 text-[11px] tnum text-[color:var(--neo-ink-soft)]">{invoice.number}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[color:var(--neo-ink)]">{invoice.contactName}</p>

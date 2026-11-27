@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Plus, Search, Users } from "lucide-react";
+import { ChevronRight, Plus, Search, Trash2, Users } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -9,6 +9,8 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import { Input, Select } from "@/components/neo/Inputs";
 import EmployeeDialog from "@/components/employees/EmployeeDialog";
+import SelectionBar from "@/components/neo/SelectionBar";
+import useSelection from "@/hooks/useSelection";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatNumber, fullName, initialsOf } from "@/lib/format";
 import { leaveBalance } from "@/lib/payroll";
@@ -16,11 +18,14 @@ import { leaveBalance } from "@/lib/payroll";
 export const Route = createFileRoute("/_authed/employees/")({ component: EmployeesPage });
 
 function EmployeesPage() {
-  const { employees, leaveRequests, settings, ready } = useData();
+  const { employees, leaveRequests, settings, ready, save, removeRecord, logActivity } = useData();
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
   const [status, setStatus] = useState("active");
   const [open, setOpen] = useState(false);
+  const [bulk, setBulk] = useState({ status: "", department: "" });
+  const [busy, setBusy] = useState(false);
+  const { selected, isSelected, toggle, clear, selectAll } = useSelection();
   const year = new Date().getFullYear();
 
   const departments = useMemo(
@@ -42,8 +47,43 @@ function EmployeesPage() {
 
   const totalGross = filtered.reduce((sum, employee) => sum + (employee.grossMonthly || 0), 0);
   const totalHours = filtered.reduce((sum, employee) => sum + (employee.hoursPerWeek || 0), 0);
+  const selectedEmployees = employees.filter((employee) => selected.includes(employee.id));
 
   if (!ready) return <Loading />;
+
+  const applyBulk = async () => {
+    const patch = {};
+    if (bulk.status) patch.status = bulk.status;
+    if (bulk.department) patch.department = bulk.department;
+    if (!Object.keys(patch).length || !selectedEmployees.length) return;
+    setBusy(true);
+    try {
+      for (const employee of selectedEmployees) await save("employees", { ...employee, ...patch });
+      await logActivity(`${selectedEmployees.length} employee${selectedEmployees.length === 1 ? "" : "s"} updated`, "employee");
+      setBulk({ status: "", department: "" });
+      clear();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const bulkDelete = async () => {
+    const count = selectedEmployees.length;
+    if (!count) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Delete ${count} employee${count === 1 ? "" : "s"}? Payslips and requests stay in history.`)
+    )
+      return;
+    setBusy(true);
+    try {
+      for (const employee of selectedEmployees) await removeRecord("employees", employee.id);
+      await logActivity(`${count} employee${count === 1 ? "" : "s"} removed`, "employee");
+      clear();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-6 neo-rise">
@@ -88,6 +128,46 @@ function EmployeesPage() {
           </div>
         }
       >
+        <SelectionBar
+          count={selected.length}
+          total={filtered.length}
+          onSelectAll={() => selectAll(filtered.map((employee) => employee.id))}
+          onClear={clear}
+        >
+          <Select
+            value={bulk.status}
+            onChange={(event) => setBulk((prev) => ({ ...prev, status: event.target.value }))}
+            className="w-full py-1.5 text-[11px] sm:w-32"
+          >
+            <option value="">Status: no change</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </Select>
+          <Select
+            value={bulk.department}
+            onChange={(event) => setBulk((prev) => ({ ...prev, department: event.target.value }))}
+            className="w-full py-1.5 text-[11px] sm:w-40"
+          >
+            <option value="">Department: no change</option>
+            {departments.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </Select>
+          <button type="button" onClick={applyBulk} disabled={busy} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
+            Update
+          </button>
+          <button
+            type="button"
+            onClick={bulkDelete}
+            disabled={busy}
+            className="neo-btn px-3 py-1.5 text-[11px] font-semibold text-[color:var(--neo-danger)]"
+          >
+            <Trash2 className="h-3 w-3" /> Delete
+          </button>
+        </SelectionBar>
+
         {filtered.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -104,11 +184,20 @@ function EmployeesPage() {
             {filtered.map((employee) => {
               const balance = leaveBalance(employee, leaveRequests, settings || {}, year);
               return (
-                <li key={employee.id}>
+                <li key={employee.id} className="flex items-center gap-1 rounded-2xl transition-colors hover:bg-white/50">
+                  <label className="grid h-9 w-9 shrink-0 place-items-center">
+                    <input
+                      type="checkbox"
+                      checked={isSelected(employee.id)}
+                      onChange={() => toggle(employee.id)}
+                      aria-label={`Select ${fullName(employee)}`}
+                      className="h-4 w-4 rounded accent-[#4c63d2]"
+                    />
+                  </label>
                   <Link
                     to="/employees/$employeeId"
                     params={{ employeeId: employee.id }}
-                    className="flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/50"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-3"
                   >
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full neo-inset-sm text-[11px] font-semibold text-[color:var(--neo-ink)]">
                       {initialsOf(employee)}
