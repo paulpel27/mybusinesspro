@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, BellRing, FileText, Plus, Printer, Trash2 } from "lucide-react";
+import { Bell, BellRing, Download, FileText, Plus, Printer, Trash2 } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -16,6 +16,7 @@ import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { buildInvoiceEntries, documentTotals, invoiceLines, isOutstanding, todayIso } from "@/lib/accounting";
 import { nextCreditNumber, remindersDue } from "@/lib/sales";
+import { downloadInvoicePdf } from "@/lib/invoicePdf";
 
 export const Route = createFileRoute("/_authed/sales/invoices")({ component: SalesInvoicesPage });
 
@@ -45,7 +46,7 @@ function statusLabel(invoice) {
 }
 
 function SalesInvoicesPage() {
-  const { ledgerInvoices, ledgerEntries, ready, save, removeRecord, logActivity } = useData();
+  const { ledgerInvoices, ledgerEntries, ready, save, removeRecord, logActivity, settings } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [reminding, setReminding] = useState(null);
@@ -328,6 +329,14 @@ function SalesInvoicesPage() {
                   <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     <button type="button" onClick={() => setViewing(invoice)} className="neo-btn h-8 w-8" aria-label="Open document">
                       <Printer className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadInvoicePdf(invoice, settings || {})}
+                      className="neo-btn h-8 w-8"
+                      aria-label="Download PDF"
+                    >
+                      <Download className="h-3.5 w-3.5" />
                     </button>
                     {isOutstanding(invoice) && days > 0 ? (
                       <button type="button" onClick={() => setReminding(invoice)} className="neo-btn h-8 w-8" aria-label="Send reminder">

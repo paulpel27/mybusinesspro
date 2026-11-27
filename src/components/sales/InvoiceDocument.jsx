@@ -1,14 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Download } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
 import { VAT_CODES, documentTotals } from "@/lib/accounting";
 import { vatBreakdown } from "@/lib/vat";
+import { downloadInvoicePdf } from "@/lib/invoicePdf";
 
 export default function InvoiceDocument({ open, onOpenChange, invoice }) {
   const { settings } = useData();
-  const documentRef = useRef(null);
   const [busy, setBusy] = useState(false);
 
   if (!invoice) return null;
@@ -17,17 +17,9 @@ export default function InvoiceDocument({ open, onOpenChange, invoice }) {
   const vatGroups = vatBreakdown(totals.lines);
 
   const downloadPdf = async () => {
-    if (!documentRef.current) return;
     setBusy(true);
     try {
-      const [{ default: JsPDF }, { default: html2canvas }] = await Promise.all([import("jspdf"), import("html2canvas")]);
-      const canvas = await html2canvas(documentRef.current, { scale: 2, backgroundColor: "#ffffff" });
-      const pdf = new JsPDF({ unit: "pt", format: "a4" });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imageHeight = (canvas.height * pageWidth) / canvas.width;
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, pageWidth, Math.min(imageHeight, pageHeight));
-      pdf.save(`${invoice.number}.pdf`);
+      await downloadInvoicePdf(invoice, settings || {});
     } finally {
       setBusy(false);
     }
@@ -41,11 +33,11 @@ export default function InvoiceDocument({ open, onOpenChange, invoice }) {
             {invoice.creditOf ? "Credit note" : invoice.type === "sales" ? "Sales invoice" : "Purchase invoice"} {invoice.number}
           </DialogTitle>
           <DialogDescription className="text-xs text-[color:var(--neo-ink-soft)]">
-            Preview the document and download it as a PDF to send to the contact.
+            Preview the document and download a print-ready A4 PDF to print or email to the contact.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="mt-4 rounded-2xl border border-[color:var(--neo-line)] bg-white p-6 text-[#2a3244]" ref={documentRef}>
+        <div className="mt-4 rounded-2xl border border-[color:var(--neo-line)] bg-white p-6 text-[#2a3244]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="font-heading text-lg font-semibold">{settings?.companyName || "MyBusiness B.V."}</p>
