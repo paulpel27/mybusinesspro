@@ -7,6 +7,7 @@ import Loading from "@/components/neo/Loading";
 import { Field, Input } from "@/components/neo/Inputs";
 import AccessCodeSection from "@/components/settings/AccessCodeSection";
 import BackupSection from "@/components/settings/BackupSection";
+import LogoField from "@/components/settings/LogoField";
 import { useData } from "@/lib/DataContext";
 
 export const Route = createFileRoute("/_authed/settings")({ component: SettingsPage });
@@ -106,6 +107,9 @@ function SettingsPage() {
             </Field>
             <Field label="Phone">
               <Input value={form.phone || ""} onChange={set("phone")} />
+            </Field>
+            <Field label="Logo" className="sm:col-span-2">
+              <LogoField value={form.logoDataUrl || ""} onChange={(logo) => setForm((prev) => ({ ...prev, ...logo }))} />
             </Field>
           </div>
         </Section>
