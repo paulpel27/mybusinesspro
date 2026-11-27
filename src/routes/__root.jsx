@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-r
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
+import AccessGate from "@/components/access/AccessGate";
 import PwaRegister from "@/components/PwaRegister";
 import ThemeProvider from "@/components/ThemeProvider";
 import { Base44Scripts } from "base44:document";
@@ -47,7 +48,9 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <ThemeProvider>
-      <Outlet />
+      <AccessGate>
+        <Outlet />
+      </AccessGate>
       <Toaster />
       <PwaRegister />
     </ThemeProvider>

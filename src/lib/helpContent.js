@@ -139,7 +139,8 @@ export const HELP_MODULES = [
     icon: SettingsIcon,
     points: [
       "Company details, payroll rates and annual tax brackets",
-      "Export or import a JSON backup and reset to the demo data",
+      "Access code that opens the app at startup",
+      "Encrypted backup export and import, plus a demo data reset",
     ],
   },
 ];
@@ -150,6 +151,15 @@ export const DATA_NOTES = [
   "Import a backup to restore a workspace, or reset the workspace to the demo data.",
   "Install the app on your home screen. After one visit it opens and works without an internet connection.",
   "Dark mode follows the setting of your device.",
+];
+
+export const SECURITY_NOTES = [
+  "On every start MyBusiness asks for your access code before anything else opens. The first time, the code is MyBusiness.",
+  "Change the code in Settings → Access code: enter the current code, then the new one twice. The new code applies from the next start of the app.",
+  "Exported backups are encrypted with AES-256 using the access code that was active when you exported them. Restoring asks for that same code.",
+  "There is no way to recover a forgotten code. Without it the app cannot be opened and encrypted backups cannot be restored, so write the code down in a safe place.",
+  "Backups exported before encryption was added are still plain files and import directly.",
+  "The access code locks this app on this device. Keep a screen lock on your phone or computer as well.",
 ];
 
 export const LEGAL_PARAGRAPHS = [

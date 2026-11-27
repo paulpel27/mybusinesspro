@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, HardDrive, Mail } from "lucide-react";
+import { ExternalLink, HardDrive, Lock, Mail } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import HelpModuleCard from "@/components/help/HelpModuleCard";
 import LegalNotice from "@/components/help/LegalNotice";
-import { DATA_NOTES, HELP_MODULES, QUICK_START } from "@/lib/helpContent";
+import { DATA_NOTES, HELP_MODULES, QUICK_START, SECURITY_NOTES } from "@/lib/helpContent";
 
 export const Route = createFileRoute("/_authed/help")({ component: HelpPage });
 
@@ -37,6 +37,17 @@ function HelpPage() {
             <HelpModuleCard key={module.to} module={module} />
           ))}
         </div>
+      </Section>
+
+      <Section title="Access code and encrypted backups" description="A code opens the app, and backups leave the device encrypted.">
+        <ul className="space-y-2.5">
+          {SECURITY_NOTES.map((note) => (
+            <li key={note} className="flex gap-2.5 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
+              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--neo-accent)]" />
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
