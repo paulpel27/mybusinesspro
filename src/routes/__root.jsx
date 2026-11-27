@@ -26,10 +26,8 @@ export const Route = createRootRoute({
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      {
-        rel: "apple-touch-icon",
-        href: "https://media.base44.com/images/public/6b08826dddb1e99e893b2811/f86255f1bc9ba7ee12de21cb8698665e_generated_image.png",
-      },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/icon-192.png", sizes: "192x192" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
