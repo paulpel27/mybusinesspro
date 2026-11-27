@@ -1,0 +1,160 @@
+// Content for the Help screen: what each module does, how records are stored and
+// the terms this software is offered under.
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  CalendarRange,
+  HeartPulse,
+  Landmark,
+  LayoutDashboard,
+  Percent,
+  ReceiptText,
+  Scale,
+  Settings as SettingsIcon,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
+
+export const QUICK_START = [
+  { title: "Set up your company", text: "Enter company details, payroll rates and tax brackets in Settings." },
+  { title: "Add your team", text: "Create an employee per person with salary, contract dates and department." },
+  { title: "Run payroll", text: "Create a monthly run, check the payslips and finalize it." },
+  { title: "Invoice and book", text: "Send sales invoices; the ledger, VAT return and reports follow automatically." },
+];
+
+export const HELP_MODULES = [
+  {
+    to: "/",
+    title: "Dashboard",
+    icon: LayoutDashboard,
+    points: [
+      "Cash flow, outstanding invoices and monthly payroll cost charts",
+      "Headcount, gross monthly wage, employer cost and open approvals",
+      "Latest payroll run with its payslips, plus recent activity",
+    ],
+  },
+  {
+    to: "/employees",
+    title: "Employees",
+    icon: Users,
+    points: [
+      "Contract dates, gross salary, department, IBAN and citizen number per person",
+      "Leave balance, absence history and payslips per employee",
+      "Deactivate someone without deleting their history",
+    ],
+  },
+  {
+    to: "/leave",
+    title: "Leave",
+    icon: CalendarDays,
+    points: [
+      "Vacation, special, parental, sick and unpaid requests",
+      "Approve or reject; approving deducts hours from the vacation balance",
+      "Yearly entitlement per employee, based on contract hours",
+    ],
+  },
+  {
+    to: "/calendar",
+    title: "Team calendar",
+    icon: CalendarRange,
+    points: ["Month view of leave and sickness for the whole team", "Select a day to see who is off"],
+  },
+  {
+    to: "/absences",
+    title: "Sickness & absence",
+    icon: HeartPulse,
+    points: ["Cases with first day, expected end date and percentage", "Report a recovery or extend a case"],
+  },
+  {
+    to: "/payroll",
+    title: "Payroll",
+    icon: Wallet,
+    points: [
+      "Monthly gross-to-net runs with payroll tax, pension and social premiums",
+      "Checks before finalizing: IBAN, citizen number, contracts and reconciliation",
+      "Submit or finalize several runs at once, and run holiday allowance",
+    ],
+  },
+  {
+    to: "/payroll/reports",
+    title: "Payroll reports",
+    icon: BarChart3,
+    points: ["Monthly salary cost, tax split and cost per department", "Trends per period and per employee"],
+  },
+  {
+    to: "/expenses",
+    title: "Expenses",
+    icon: ReceiptText,
+    points: ["Claims with category, amount and VAT", "Submit, approve and reimburse; reimbursed claims reach the ledger"],
+  },
+  {
+    to: "/sales",
+    title: "Sales",
+    icon: TrendingUp,
+    points: [
+      "Quotations that become invoices once accepted",
+      "Invoices with draft, open and paid status, credit notes and payment reminders",
+      "Recurring contracts and a sales item catalogue with VAT categories",
+    ],
+  },
+  {
+    to: "/accounting",
+    title: "Business monitor",
+    icon: Landmark,
+    points: [
+      "Revenue, result, cash position, VAT due and invoice aging",
+      "Double-entry journal with an RGS-style chart of accounts",
+      "Purchase invoices, payments and outstanding items",
+    ],
+  },
+  {
+    to: "/accounting/vat",
+    title: "VAT return",
+    icon: Percent,
+    points: ["Quarterly return with 21%, 9%, 0%, reverse charge and EU services", "Output and input VAT per box"],
+  },
+  {
+    to: "/accounting/reports",
+    title: "Financial reports",
+    icon: Scale,
+    points: ["Trial balance, profit & loss and balance sheet per period", "Figures come straight from the journal"],
+  },
+  {
+    to: "/journals",
+    title: "Wage journal",
+    icon: BookOpen,
+    points: ["Every payroll run and reimbursement posted to the general ledger", "Wages, payroll tax, pension and social premiums split per account"],
+  },
+  {
+    to: "/reports",
+    title: "Reports",
+    icon: BarChart3,
+    points: ["Employer cost build-up per run", "Payroll and HR insight for the year"],
+  },
+  {
+    to: "/settings",
+    title: "Settings",
+    icon: SettingsIcon,
+    points: [
+      "Company details, payroll rates and annual tax brackets",
+      "Export or import a JSON backup and reset to the demo data",
+    ],
+  },
+];
+
+export const DATA_NOTES = [
+  "Every record lives in this browser, in its own local database (IndexedDB). There is no account and no server: nothing is uploaded.",
+  "Clearing site data, using another browser or switching devices removes the records. Export a backup from Settings first.",
+  "Import a backup to restore a workspace, or reset the workspace to the demo data.",
+  "Install the app on your home screen. After one visit it opens and works without an internet connection.",
+  "Dark mode follows the setting of your device.",
+];
+
+export const LEGAL_PARAGRAPHS = [
+  "This software is provided “as is”, without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and non-infringement.",
+  "Peltagsoftware accepts no legal responsibility or liability for any damage, direct or indirect, including consequential damage, loss of data, loss of profit or business interruption, arising from the use of this software or from the inability to use it.",
+  "You use this software entirely at your own risk. Payroll, tax, VAT and financial results must be checked against the laws and regulations that apply to you. The software is a tool and does not replace advice from an accountant, tax adviser or payroll professional.",
+  "Records are stored only in the browser on your own device. Peltagsoftware is not liable for records lost through clearing site data, device failure, reinstallation or the absence of a backup. Export a backup from Settings regularly.",
+];

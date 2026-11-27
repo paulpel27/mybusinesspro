@@ -12,6 +12,7 @@ import {
   FileText,
   HardDrive,
   HeartPulse,
+  HelpCircle,
   Landmark,
   LayoutDashboard,
   Library,
@@ -87,7 +88,10 @@ const NAV = [
   },
   {
     group: "Workspace",
-    items: [{ to: "/settings", label: "Settings", icon: SettingsIcon }],
+    items: [
+      { to: "/settings", label: "Settings", icon: SettingsIcon },
+      { to: "/help", label: "Help", icon: HelpCircle },
+    ],
   },
 ];
 
