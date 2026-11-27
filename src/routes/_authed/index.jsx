@@ -12,11 +12,16 @@ import ModulesGrid from "@/components/ModulesGrid";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth, fullName, initialsOf, monthShort } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
+import { agingBuckets, isOutstanding, todayIso } from "@/lib/accounting";
+import { cashFlowSeries, cashOnHand, payrollCostSeries } from "@/lib/dashboard";
+import CashFlowChart from "@/components/dashboard/CashFlowChart";
+import OutstandingChart from "@/components/dashboard/OutstandingChart";
+import PayrollCostChart from "@/components/dashboard/PayrollCostChart";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
 function Dashboard() {
-  const { employees, payrollRuns, leaveRequests, expenses, activity, settings, ready } = useData();
+  const { employees, payrollRuns, leaveRequests, expenses, activity, settings, ledgerAccounts, ledgerEntries, ledgerInvoices, ready } = useData();
 
   if (!ready) return <Loading label="Opening your workspace…" />;
 
@@ -31,6 +36,15 @@ function Dashboard() {
     .reverse()
     .slice(-6)
     .map((run) => ({ period: run.period, label: monthShort(run.period), cost: run.employerCost }));
+
+  const today = todayIso();
+  const cash = cashOnHand(ledgerAccounts, ledgerEntries, today);
+  const cashSeries = cashFlowSeries(ledgerEntries, today, 6);
+  const monthNet = cashSeries[cashSeries.length - 1]?.net || 0;
+  const salesInvoices = ledgerInvoices.filter((invoice) => invoice.type === "sales");
+  const outstanding = agingBuckets(salesInvoices, today);
+  const openInvoiceCount = salesInvoices.filter(isOutstanding).length;
+  const payrollSeries = payrollCostSeries(payrollRuns, 6);
 
   return (
     <div className="space-y-6 neo-rise">
@@ -65,6 +79,49 @@ function Dashboard() {
           icon={CircleAlert}
           tone={openApprovals ? "warn" : "ok"}
         />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Section title="Cash flow" description="Money in and out of bank and cash, last six months.">
+          <p className="font-heading text-[24px] font-semibold leading-none tnum text-[color:var(--neo-ink)]">{formatEUR(cash)}</p>
+          <p className="mt-1.5 text-[11px] text-[color:var(--neo-ink-soft)]">
+            Cash on hand today · {formatEUR(monthNet)} net movement this month
+          </p>
+          <div className="mt-4">
+            <CashFlowChart series={cashSeries} />
+          </div>
+        </Section>
+
+        <Section
+          title="Outstanding invoices"
+          description="Open sales invoices by age."
+          action={<Badge tone={outstanding.overdue > 0 ? "warn" : "ok"}>{openInvoiceCount}</Badge>}
+        >
+          <p className="font-heading text-[24px] font-semibold leading-none tnum text-[color:var(--neo-ink)]">{formatEUR(outstanding.total)}</p>
+          <p className="mt-1.5 text-[11px] text-[color:var(--neo-ink-soft)]">
+            {openInvoiceCount === 1 ? "1 open invoice" : `${openInvoiceCount} open invoices`} ·{" "}
+            {outstanding.overdue > 0 ? `${formatEUR(outstanding.overdue)} overdue` : "nothing overdue"}
+          </p>
+          <div className="mt-4">
+            <OutstandingChart buckets={outstanding} />
+          </div>
+        </Section>
+
+        <Section
+          title="Monthly payroll cost"
+          description="Gross wages plus employer pension and social premiums."
+          action={current ? <Badge tone="accent">{formatMonth(current.period)}</Badge> : null}
+        >
+          <p className="font-heading text-[24px] font-semibold leading-none tnum text-[color:var(--neo-ink)]">
+            {formatEUR(current?.employerCost || 0)}
+          </p>
+          <p className="mt-1.5 text-[11px] text-[color:var(--neo-ink-soft)]">
+            {current ? `${current.employeeCount} payslips in the latest run` : "No payroll run yet"}
+          </p>
+          <div className="mt-4">
+            <PayrollCostChart series={payrollSeries} />
+          </div>
+        </Section>
       </div>
 
       <Section title="Modules" description="Every part of the workspace, one click away.">
