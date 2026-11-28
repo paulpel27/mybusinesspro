@@ -5,6 +5,7 @@ import {
   BarChart3,
   Book,
   BookOpen,
+  Building2,
   CalendarDays,
   CalendarRange,
   ClipboardList,
@@ -55,6 +56,7 @@ const NAV = [
     items: [
       { to: "/payroll", label: "Payroll runs", icon: Wallet },
       { to: "/payroll/reports", label: "Payroll reports", icon: BarChart3 },
+      { to: "/payroll/departments", label: "Department summaries", icon: Building2 },
       { to: "/expenses", label: "Expenses", icon: ReceiptText },
     ],
   },

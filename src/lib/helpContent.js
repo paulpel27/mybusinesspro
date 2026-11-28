@@ -3,6 +3,7 @@
 import {
   BarChart3,
   BookOpen,
+  Building2,
   CalendarDays,
   CalendarRange,
   HeartPulse,
@@ -84,6 +85,16 @@ export const HELP_MODULES = [
     title: "Payroll reports",
     icon: BarChart3,
     points: ["Monthly salary cost, tax split and cost per department", "Trends per period and per employee"],
+  },
+  {
+    to: "/payroll/departments",
+    title: "Department summaries",
+    icon: Building2,
+    points: [
+      "Pick any combination of departments for a custom cost summary",
+      "Employer cost, gross, net, tax and premiums per group, with each group's share",
+      "Monthly trend lines per department, plus a month-by-month table and year switch",
+    ],
   },
   {
     to: "/expenses",
