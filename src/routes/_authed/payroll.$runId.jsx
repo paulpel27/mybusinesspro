@@ -8,6 +8,7 @@ import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import PayslipDialog from "@/components/payroll/PayslipDialog";
+import RunExportMenu from "@/components/payroll/RunExportMenu";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS, buildJournalForRun, buildRun, isRunLocked, runChecks } from "@/lib/payroll";
@@ -131,6 +132,7 @@ function RunDetail() {
         <Badge tone={STATUS_TONES[run.status] || "neutral"} className="px-3 py-1.5">
           {RUN_STATUS_LABELS[run.status] || run.status}
         </Badge>
+        <RunExportMenu run={run} employees={employees} settings={settings} />
         {run.status === "draft" ? (
           <>
             <button type="button" onClick={recalculate} disabled={busy} className="neo-btn px-4 py-3 text-xs font-semibold">
