@@ -16,7 +16,7 @@ export default function LockScreen({ customCode, onUnlock }) {
     setError("");
     try {
       const ok = await verifyCode(code);
-      if (ok) onUnlock(code);
+      if (ok) await onUnlock(code);
       else setError("That code does not match. Try again.");
     } catch {
       setError("The code could not be checked on this device.");

@@ -4,6 +4,9 @@
 const STORAGE_KEY = "mybusiness.access-code.v1";
 const DEFAULT_CODE = "MyBusiness";
 const ITERATIONS = 150000;
+// Salt for the built-in code, so the database key can already be wrapped before
+// anyone has chosen a code of their own.
+const DEFAULT_SALT = new Uint8Array([13, 42, 7, 88, 101, 55, 23, 190, 64, 12, 9, 77, 201, 33, 150, 5]);
 
 const encoder = new TextEncoder();
 
@@ -50,6 +53,18 @@ export async function setAccessCode(code) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await hashCode(code, salt);
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: toBase64(salt), hash: toBase64(hash) }));
+}
+
+// The salt belonging to the code that is active right now.
+export function codeSalt() {
+  if (typeof window === "undefined") return DEFAULT_SALT;
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  if (!stored) return DEFAULT_SALT;
+  try {
+    return fromBase64(JSON.parse(stored).salt);
+  } catch {
+    return DEFAULT_SALT;
+  }
 }
 
 export { DEFAULT_CODE };

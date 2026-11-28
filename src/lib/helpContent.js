@@ -148,16 +148,24 @@ export const HELP_MODULES = [
 ];
 
 export const DATA_NOTES = [
-  "Every record lives in this browser, in its own local database (IndexedDB). There is no account and no server: nothing is uploaded.",
+  "Every record lives in this browser, in its own local database (IndexedDB), encrypted on disk. There is no account and no server: nothing is uploaded.",
+  "Changes are written to the database the moment you make them, so there is no separate save step for records.",
   "Clearing site data, using another browser or switching devices removes the records. Export a backup from Settings first.",
   "Import a backup to restore a workspace, or reset the workspace to the demo data.",
   "Install the app on your home screen. After one visit it opens and works without an internet connection.",
-  "Dark mode follows the setting of your device.",
+  "Until you pick a background the app follows the setting of your device.",
+];
+
+export const WORKSPACE_NOTES = [
+  "The moon or sun button in the top bar (and in the sidebar) switches the background between the white and the black workspace. Your choice is remembered on this device.",
+  "Everything you change is saved immediately; the Exit button first waits for anything still being written.",
+  "Exit then locks the workspace and closes the app window where the device allows it. Enter your access code to open the workspace again.",
 ];
 
 export const SECURITY_NOTES = [
   "On every start MyBusiness asks for your access code before anything else opens. The first time, the code is MyBusiness.",
-  "Change the code in Settings → Access code: enter the current code, then the new one twice. The new code applies from the next start of the app.",
+  "The local database is encrypted with AES-256. Its key is locked with your access code, so the records on disk cannot be read without it.",
+  "Change the code in Settings → Access code: enter the current code, then the new one twice. The same data key is re-locked with the new code, so your records stay readable. The new code applies from the next start of the app.",
   "Exported backups are encrypted with AES-256 using the access code that was active when you exported them. Restoring asks for that same code.",
   "There is no way to recover a forgotten code. Without it the app cannot be opened and encrypted backups cannot be restored, so write the code down in a safe place.",
   "Backups exported before encryption was added are still plain files and import directly.",

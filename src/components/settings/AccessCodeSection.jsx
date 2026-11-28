@@ -4,6 +4,7 @@ import Section from "@/components/neo/Section";
 import { Field, Input } from "@/components/neo/Inputs";
 import { useAccess } from "@/components/access/AccessGate";
 import { setAccessCode, verifyCode } from "@/lib/accessCode";
+import { rewrapStorageKey } from "@/lib/workspaceCrypto";
 
 export default function AccessCodeSection() {
   const { updateCode } = useAccess();
@@ -35,9 +36,10 @@ export default function AccessCodeSection() {
         return;
       }
       await setAccessCode(next);
+      await rewrapStorageKey(next);
       updateCode(next);
       setForm({ current: "", next: "", repeat: "" });
-      setStatus("Access code changed. Use the new code the next time you start the app.");
+      setStatus("Access code changed. Your records stay readable and the new code applies from the next start.");
     } catch {
       setError("The new code could not be saved on this device.");
     } finally {

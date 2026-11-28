@@ -33,6 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
 import TabBar from "@/components/mobile/TabBar";
+import WorkspaceActions from "@/components/workspace/WorkspaceActions";
 
 const NAV = [
   {
@@ -171,14 +172,17 @@ export default function AppShell({ children }) {
       <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-6 px-5 py-6 md:flex lg:w-[268px]">
         <Brand />
         <NavList pathname={pathname} />
-        <div className="neo-panel-sm mt-auto flex items-center gap-3 p-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full neo-inset-sm text-[color:var(--neo-accent)]">
-            <HardDrive className="h-4 w-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[color:var(--neo-ink)]">Local workspace</p>
-            <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">Stored on this device</p>
+        <div className="neo-panel-sm mt-auto space-y-3 p-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full neo-inset-sm text-[color:var(--neo-accent)]">
+              <HardDrive className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-[color:var(--neo-ink)]">Local workspace</p>
+              <p className="truncate text-[11px] text-[color:var(--neo-ink-soft)]">Encrypted on this device</p>
+            </div>
           </div>
+          <WorkspaceActions variant="labeled" />
         </div>
       </aside>
 
@@ -194,9 +198,12 @@ export default function AppShell({ children }) {
             <p className="truncate font-heading text-[15px] font-semibold text-[color:var(--neo-ink)]">{pageTitle(pathname)}</p>
           </div>
         )}
-        <button type="button" onClick={() => setOpen(true)} className="neo-btn h-10 w-10 shrink-0" aria-label="Open menu">
-          <Menu className="h-4 w-4" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <WorkspaceActions />
+          <button type="button" onClick={() => setOpen(true)} className="neo-btn h-10 w-10 shrink-0" aria-label="Open menu">
+            <Menu className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}
