@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Library, Plus, Search } from "lucide-react";
+import { Library, Plus, Search, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -9,6 +9,7 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import { Input } from "@/components/neo/Inputs";
 import AccountDialog from "@/components/accounting/AccountDialog";
+import ImportAccountsDialog from "@/components/accounting/ImportAccountsDialog";
 import { useData } from "@/lib/DataContext";
 import { formatEUR } from "@/lib/format";
 import { ACCOUNT_TYPES, ACCOUNT_TYPE_TONES, VAT_CODES, accountMovements, netBalance, todayIso } from "@/lib/accounting";
@@ -19,6 +20,7 @@ function ChartOfAccountsPage() {
   const { ledgerAccounts, ledgerEntries, ready } = useData();
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
   if (!ready) return <Loading />;
@@ -44,6 +46,9 @@ function ChartOfAccountsPage() {
         title="Chart of accounts"
         description="The ledger accounts you book on. The balance is the position to date, from the account's own side."
       >
+        <button type="button" onClick={() => setImportOpen(true)} className="neo-btn px-5 py-3 text-sm font-semibold">
+          <Upload className="h-4 w-4" /> Import CSV
+        </button>
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> New account
         </button>
@@ -123,6 +128,7 @@ function ChartOfAccountsPage() {
       </Section>
 
       <AccountDialog open={dialogOpen} onOpenChange={setDialogOpen} accounts={ledgerAccounts} />
+      <ImportAccountsDialog open={importOpen} onOpenChange={setImportOpen} />
       <AccountDialog
         open={Boolean(editing)}
         onOpenChange={(value) => setEditing(value ? editing : null)}

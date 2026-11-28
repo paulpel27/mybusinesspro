@@ -28,6 +28,21 @@ export const VAT_CODES = {
   N: { label: "No VAT", rate: 0, kind: "none" },
 };
 
+// Reads a VAT code as people write it in an import ("21", "21%", "hoog", "verlegd").
+export function normalizeVatCode(value, fallback = "21") {
+  const raw = String(value ?? "").trim();
+  if (!raw) return fallback;
+  if (raw.length === 1 && VAT_CODES[raw.toUpperCase()]) return raw.toUpperCase();
+  const key = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (key === "21" || key === "hoog" || key === "high" || key === "standard") return "21";
+  if (key === "9" || key === "laag" || key === "low") return "9";
+  if (key === "0" || key === "nul" || key === "zero") return "0";
+  if (key === "v" || key === "verlegd" || key === "reverse" || key === "reversecharge") return "V";
+  if (key === "e" || key === "eu" || key === "euservice") return "E";
+  if (key === "n" || key === "geen" || key === "none" || key === "novat") return "N";
+  return fallback;
+}
+
 export const JOURNALS = {
   memorial: "Memoriaal",
   sales: "Sales",

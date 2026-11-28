@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Book, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { Book, ChevronDown, Plus, Trash2, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -8,6 +8,7 @@ import Badge from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import EntryDialog from "@/components/accounting/EntryDialog";
+import ImportEntriesDialog from "@/components/accounting/ImportEntriesDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
 import { JOURNALS, accountLabel, buildPayrollEntry } from "@/lib/accounting";
@@ -22,6 +23,7 @@ const FILTERS = [
 function JournalEntriesPage() {
   const { ledgerEntries, ledgerAccounts, journals, ready, save, removeRecord, logActivity } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState(null);
@@ -60,6 +62,9 @@ function JournalEntriesPage() {
         title="Journal entries"
         description="Every posting in the ledger. Enter net amounts: VAT is split off automatically."
       >
+        <button type="button" onClick={() => setImportOpen(true)} className="neo-btn px-5 py-3 text-sm font-semibold">
+          <Upload className="h-4 w-4" /> Import CSV
+        </button>
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> New entry
         </button>
@@ -222,6 +227,7 @@ function JournalEntriesPage() {
       </Section>
 
       <EntryDialog open={dialogOpen} onOpenChange={setDialogOpen} accounts={ledgerAccounts} />
+      <ImportEntriesDialog open={importOpen} onOpenChange={setImportOpen} />
       <EntryDialog
         open={Boolean(editing)}
         onOpenChange={(value) => setEditing(value ? editing : null)}

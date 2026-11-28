@@ -44,6 +44,7 @@ export const HELP_MODULES = [
       "Leave balance, absence history and payslips per employee",
       "Deactivate someone without deleting their history",
       "Select several people to change status or department, or delete them at once",
+      "Import a whole team from a CSV file, with a template and a preview first",
     ],
   },
   {
@@ -99,6 +100,7 @@ export const HELP_MODULES = [
       "Invoices with draft, open and paid status, credit notes and payment reminders",
       "Select invoices to mark several paid or delete them in one go",
       "Recurring contracts and a sales item catalogue with VAT categories",
+      "Import an existing invoice register from a CSV file",
     ],
   },
   {
@@ -109,6 +111,7 @@ export const HELP_MODULES = [
       "Revenue, result, cash position, VAT due and invoice aging",
       "Double-entry journal with an RGS-style chart of accounts",
       "Purchase invoices, payments and outstanding items",
+      "Import purchase invoices, journal entries and a chart of accounts from CSV",
     ],
   },
   {
@@ -147,6 +150,55 @@ export const HELP_MODULES = [
   },
 ];
 
+export const IMPORT_NOTES = [
+  "Every list that can grow has an Import CSV button next to its New button: employees, sales invoices, purchase invoices, journal entries and the chart of accounts.",
+  "Pick a file, review the preview, then confirm. Nothing is written until you press Import, and rows with problems are left out instead of stopping the rest.",
+  "Columns are matched by their header name, ignoring case, spaces and punctuation. English and Dutch labels both work, and comma, semicolon and tab separated files are all read.",
+  "Amounts may use a comma or a dot as decimal separator (4.250,50 and 4250.50 both read as 4250.50). Dates may be written as 2026-11-02, 02-11-2026 or 02/11/2026.",
+  "Download template writes a CSV with the exact columns and one example row, so you can fill it in and import it back.",
+  "Rows that already exist are skipped, so importing the same file twice does not create doubles. Every import is written to this browser and shown in the activity list.",
+];
+
+export const IMPORT_TABLES = [
+  {
+    title: "Employees",
+    to: "/employees",
+    columns:
+      "First name, Last name (or one Name column), Job title, Department, Email, Phone, Date of birth, Street, Postal code, City, BSN, IBAN, Tax table, Contract type, Contract start, Contract end, Hours per week, Gross monthly salary, Status, CAO, Cost center, Reports to",
+    notes:
+      "Only first and last name are required. Missing contract hours default to 40 and a missing salary to 0. Someone whose email or full name is already in the team is skipped.",
+  },
+  {
+    title: "Sales invoices",
+    to: "/sales/invoices",
+    columns:
+      "Invoice number, Contact, Invoice date, Payment term, Due date, Description, Quantity, Price, VAT code, Account, Status",
+    notes:
+      "One row is one invoice line; rows with the same invoice number become one invoice. Without a number one is generated. Status open or paid books the invoice to the ledger with its VAT; a missing status imports as open, and a payment term of 30 days is assumed.",
+  },
+  {
+    title: "Purchase invoices",
+    to: "/accounting/invoices",
+    columns: "The same columns as sales invoices",
+    notes:
+      "Booked to creditors with their VAT. Use the invoice number of the supplier so a second import of the same register is skipped.",
+  },
+  {
+    title: "Journal entries",
+    to: "/accounting/entries",
+    columns: "Date, Journal, Reference, Description, Account, Debit, Credit, VAT code",
+    notes:
+      "Rows that share a reference become one entry. Enter net amounts: the VAT line is added from the VAT code, so the entry stays balanced. An entry must balance and use accounts from your chart. A reference and date that are already booked are skipped.",
+  },
+  {
+    title: "Chart of accounts",
+    to: "/accounting/accounts",
+    columns: "Code, Name, Type, VAT code",
+    notes:
+      "Codes are 3 to 5 digits and the type is assets, liabilities, equity, revenue or expenses (activa, passiva, eigen vermogen, omzet, kosten also work). Codes that already exist are skipped.",
+  },
+];
+
 export const DATA_NOTES = [
   "Every record lives in this browser, in its own local database (IndexedDB), encrypted on disk. There is no account and no server: nothing is uploaded.",
   "Changes are written to the database the moment you make them, so there is no separate save step for records.",
@@ -158,6 +210,7 @@ export const DATA_NOTES = [
 
 export const WORKSPACE_NOTES = [
   "The moon or sun button in the top bar (and in the sidebar) switches the background between the white and the black workspace. Your choice is remembered on this device.",
+  "The + button at the bottom right of every screen opens the quick-create menu: a new expense, a new sales invoice or a register absence, wherever you are.",
   "Everything you change is saved immediately; the Exit button first waits for anything still being written.",
   "Exit then locks the workspace and closes the app window where the device allows it. Enter your access code to open the workspace again.",
 ];

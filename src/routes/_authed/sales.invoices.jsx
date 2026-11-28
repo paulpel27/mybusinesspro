@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, BellRing, Download, FileText, Plus, Printer, Trash2 } from "lucide-react";
+import { Bell, BellRing, Download, FileText, Plus, Printer, Trash2, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -10,6 +10,7 @@ import Loading from "@/components/neo/Loading";
 import InvoiceDialog from "@/components/accounting/InvoiceDialog";
 import ReminderDialog from "@/components/sales/ReminderDialog";
 import InvoiceDocument from "@/components/sales/InvoiceDocument";
+import ImportInvoicesDialog from "@/components/sales/ImportInvoicesDialog";
 import SelectionBar from "@/components/neo/SelectionBar";
 import useSelection from "@/hooks/useSelection";
 import { useData } from "@/lib/DataContext";
@@ -48,6 +49,7 @@ function statusLabel(invoice) {
 function SalesInvoicesPage() {
   const { ledgerInvoices, ledgerEntries, ready, save, removeRecord, logActivity, settings } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [reminding, setReminding] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -192,6 +194,9 @@ function SalesInvoicesPage() {
         title="Sales invoices"
         description="Draft, send, remind and credit invoices. Sending an invoice books it in the ledger."
       >
+        <button type="button" onClick={() => setImportOpen(true)} className="neo-btn px-5 py-3 text-sm font-semibold">
+          <Upload className="h-4 w-4" /> Import CSV
+        </button>
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> New invoice
         </button>
@@ -378,6 +383,7 @@ function SalesInvoicesPage() {
       </Section>
 
       <InvoiceDialog open={dialogOpen} onOpenChange={setDialogOpen} type="sales" />
+      <ImportInvoicesDialog open={importOpen} onOpenChange={setImportOpen} type="sales" />
       <InvoiceDialog open={Boolean(editing)} onOpenChange={(value) => setEditing(value ? editing : null)} record={editing} />
       <ReminderDialog open={Boolean(reminding)} onOpenChange={(value) => setReminding(value ? reminding : null)} invoice={reminding} />
       <InvoiceDocument open={Boolean(viewing)} onOpenChange={(value) => setViewing(value ? viewing : null)} invoice={viewing} />

@@ -1,6 +1,7 @@
 // Reads an employee CSV export and turns it into employee records for this
 // workspace. Header matching ignores case, spaces and punctuation, and accepts
 // the Dutch labels people actually export from their systems.
+import { headerFields, parseCsvTable, parseDate, parseNumber } from "@/lib/csv";
 
 const COLUMNS = {
   firstname: "firstName",
@@ -129,88 +130,8 @@ export const EMPLOYEE_CSV_HEADER =
 const EXAMPLE_ROW =
   "Sanne;de Vries;HR Manager;People;sanne.devries@example.nl;+31 6 12 34 56 78;1989-04-12;Keizersgracht 241;1016 EA;Amsterdam;123456789;NL02ABNA0123456789;wit;permanent;2024-01-01;;40;5200;active;CAO Metalektro;CC-100;Directie";
 
-const normalize = (value) =>
-  String(value ?? "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]/g, "");
-
-function detectDelimiter(text) {
-  const firstLine = text.split(/\r?\n/).find((line) => line.trim()) || "";
-  const options = [";", "\t", ","];
-  return options.reduce((best, option) => (firstLine.split(option).length > firstLine.split(best).length ? option : best), ";");
-}
-
-function splitRows(text) {
-  const delimiter = detectDelimiter(text);
-  const rows = [];
-  let row = [];
-  let field = "";
-  let quoted = false;
-
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    if (quoted) {
-      if (char === '"' && text[index + 1] === '"') {
-        field += '"';
-        index += 1;
-      } else if (char === '"') {
-        quoted = false;
-      } else {
-        field += char;
-      }
-    } else if (char === '"') {
-      quoted = true;
-    } else if (char === delimiter) {
-      row.push(field);
-      field = "";
-    } else if (char === "\n") {
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
-    } else if (char !== "\r") {
-      field += char;
-    }
-  }
-  if (field || row.length) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows.filter((cells) => cells.some((cell) => cell.trim() !== ""));
-}
-
-function parseNumber(value) {
-  let text = String(value ?? "")
-    .trim()
-    .replace(/[^\d.,-]/g, "");
-  if (!text) return null;
-  const comma = text.lastIndexOf(",");
-  const dot = text.lastIndexOf(".");
-  if (comma > -1 && dot > -1) {
-    text = comma > dot ? text.replace(/\./g, "").replace(",", ".") : text.replace(/,/g, "");
-  } else if (comma > -1) {
-    const decimals = text.length - comma - 1;
-    text = decimals === 3 && /^\d{1,3}(,\d{3})+$/.test(text) ? text.replace(/,/g, "") : text.replace(",", ".");
-  } else if (dot > -1 && /^\d{1,3}(\.\d{3})+$/.test(text)) {
-    text = text.replace(/\./g, "");
-  }
-  const number = Number(text);
-  return Number.isFinite(number) ? number : null;
-}
-
-function parseDate(value) {
-  const text = String(value ?? "").trim();
-  if (!text) return "";
-  const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
-  const short = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
-  if (short) {
-    const year = short[3].length === 2 ? `20${short[3]}` : short[3];
-    return `${year}-${short[2].padStart(2, "0")}-${short[1].padStart(2, "0")}`;
-  }
-  return "";
+export function employeeCsvTemplate() {
+  return `${EMPLOYEE_CSV_HEADER}\n${EXAMPLE_ROW}\n`;
 }
 
 /**
@@ -218,10 +139,10 @@ function parseDate(value) {
  * Returns { error } or { rows: [{ line, employee, problems, duplicate }] }.
  */
 export function parseEmployeeCsv(text, existing = []) {
-  const rows = splitRows(String(text || "").replace(/^\uFEFF/, ""));
-  if (!rows.length) return { error: "The file is empty." };
+  const table = parseCsvTable(text);
+  if (!table.length) return { error: "The file is empty." };
 
-  const fields = rows[0].map((cell) => COLUMNS[normalize(cell)] || null);
+  const fields = headerFields(table[0], COLUMNS);
   const hasFirst = fields.includes("firstName");
   const hasLast = fields.includes("lastName");
   const hasFull = fields.includes("name");
@@ -231,10 +152,10 @@ export function parseEmployeeCsv(text, existing = []) {
 
   const seen = existing.map((row) => ({
     email: String(row.email || "").trim().toLowerCase(),
-    name: `${normalize(row.firstName)}|${normalize(row.lastName)}`,
+    name: `${String(row.firstName || "").trim().toLowerCase()}|${String(row.lastName || "").trim().toLowerCase()}`,
   }));
 
-  const parsed = rows.slice(1).map((cells, index) => {
+  const parsed = table.slice(1).map((cells, index) => {
     const values = {};
     fields.forEach((field, position) => {
       if (field) values[field] = String(cells[position] ?? "").trim();
@@ -259,13 +180,13 @@ export function parseEmployeeCsv(text, existing = []) {
       city: values.city || "",
       bsn: values.bsn || "",
       iban: values.iban || "",
-      taxTable: TAX_TABLES[normalize(values.taxTable)] || "wit",
-      contractType: CONTRACT_TYPES[normalize(values.contractType)] || "permanent",
+      taxTable: TAX_TABLES[values.taxTable?.toLowerCase().replace(/[^a-z]/g, "")] || "wit",
+      contractType: CONTRACT_TYPES[values.contractType?.toLowerCase().replace(/[^a-z]/g, "")] || "permanent",
       contractStart: parseDate(values.contractStart),
       contractEnd: parseDate(values.contractEnd),
       hoursPerWeek: parseNumber(values.hoursPerWeek) ?? 40,
       grossMonthly: parseNumber(values.grossMonthly) ?? 0,
-      status: STATUSES[normalize(values.status)] || "active",
+      status: STATUSES[values.status?.toLowerCase().replace(/[^a-z]/g, "")] || "active",
       cao: values.cao || "",
       costCenter: values.costCenter || "",
       manager: values.manager || "",
@@ -278,7 +199,7 @@ export function parseEmployeeCsv(text, existing = []) {
     if (values.contractStart && !employee.contractStart) problems.push("contract start not recognised");
 
     const email = employee.email.toLowerCase();
-    const name = `${normalize(employee.firstName)}|${normalize(employee.lastName)}`;
+    const name = `${employee.firstName.trim().toLowerCase()}|${employee.lastName.trim().toLowerCase()}`;
     const hasName = Boolean(employee.firstName.trim() && employee.lastName.trim());
     const duplicate =
       (email && seen.some((row) => row.email === email)) || (hasName && seen.some((row) => row.name === name));
@@ -289,15 +210,4 @@ export function parseEmployeeCsv(text, existing = []) {
 
   if (!parsed.length) return { error: "The file has a header but no employee rows." };
   return { rows: parsed };
-}
-
-export function downloadEmployeeTemplate() {
-  const csv = `${EMPLOYEE_CSV_HEADER}\n${EXAMPLE_ROW}\n`;
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "mybusiness-employees-template.csv";
-  link.click();
-  URL.revokeObjectURL(url);
 }

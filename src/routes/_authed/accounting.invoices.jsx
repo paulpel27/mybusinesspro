@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Plus, Trash2 } from "lucide-react";
+import { FileText, Plus, Trash2, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -8,6 +8,7 @@ import Badge from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import InvoiceDialog from "@/components/accounting/InvoiceDialog";
+import ImportInvoicesDialog from "@/components/sales/ImportInvoicesDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { agingBuckets, buildInvoiceEntries, daysOverdue, documentTotals, isOutstanding, todayIso } from "@/lib/accounting";
@@ -24,6 +25,7 @@ const FILTERS = [
 function PurchaseInvoicesPage() {
   const { ledgerInvoices, ledgerEntries, ready, save, removeRecord, logActivity } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
 
@@ -73,6 +75,9 @@ function PurchaseInvoicesPage() {
         title="Purchase invoices"
         description="Supplier invoices, booked to creditors with their VAT. Marking one paid books the bank payment."
       >
+        <button type="button" onClick={() => setImportOpen(true)} className="neo-btn px-5 py-3 text-sm font-semibold">
+          <Upload className="h-4 w-4" /> Import CSV
+        </button>
         <button type="button" onClick={() => setDialogOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> New purchase invoice
         </button>
@@ -177,6 +182,7 @@ function PurchaseInvoicesPage() {
       </Section>
 
       <InvoiceDialog open={dialogOpen} onOpenChange={setDialogOpen} type="purchase" />
+      <ImportInvoicesDialog open={importOpen} onOpenChange={setImportOpen} type="purchase" />
       <InvoiceDialog open={Boolean(editing)} onOpenChange={(value) => setEditing(value ? editing : null)} record={editing} />
     </div>
   );

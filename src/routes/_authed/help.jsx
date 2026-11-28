@@ -1,10 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, HardDrive, Lock, Mail, Moon } from "lucide-react";
+import { ExternalLink, HardDrive, Lock, Mail, Moon, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import HelpModuleCard from "@/components/help/HelpModuleCard";
+import ImportCard from "@/components/help/ImportCard";
 import LegalNotice from "@/components/help/LegalNotice";
-import { DATA_NOTES, HELP_MODULES, QUICK_START, SECURITY_NOTES, WORKSPACE_NOTES } from "@/lib/helpContent";
+import {
+  DATA_NOTES,
+  HELP_MODULES,
+  IMPORT_NOTES,
+  IMPORT_TABLES,
+  QUICK_START,
+  SECURITY_NOTES,
+  WORKSPACE_NOTES,
+} from "@/lib/helpContent";
 
 export const Route = createFileRoute("/_authed/help")({ component: HelpPage });
 
@@ -31,7 +40,10 @@ function HelpPage() {
         </ol>
       </Section>
 
-      <Section title="Background, autosave and exiting" description="The background switch and the Exit button in the top bar.">
+      <Section
+        title="Background, quick create and exiting"
+        description="The background switch and the Exit button in the top bar, and the + button that follows you through the app."
+      >
         <ul className="space-y-2.5">
           {WORKSPACE_NOTES.map((note) => (
             <li key={note} className="flex gap-2.5 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
@@ -46,6 +58,25 @@ function HelpPage() {
         <div className="grid gap-3 md:grid-cols-2">
           {HELP_MODULES.map((module) => (
             <HelpModuleCard key={module.to} module={module} />
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        title="Importing from CSV"
+        description="Fill a list from a spreadsheet instead of typing it in: employees, invoices, journal entries and the chart of accounts."
+      >
+        <ul className="space-y-2.5">
+          {IMPORT_NOTES.map((note) => (
+            <li key={note} className="flex gap-2.5 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
+              <Upload className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--neo-accent)]" />
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {IMPORT_TABLES.map((item) => (
+            <ImportCard key={item.title} item={item} />
           ))}
         </div>
       </Section>
