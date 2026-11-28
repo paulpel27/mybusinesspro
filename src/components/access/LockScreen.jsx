@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { verifyCode } from "@/lib/accessCode";
 
-export default function LockScreen({ customCode, onUnlock }) {
+const MIN_LENGTH = 6;
+
+export default function LockScreen({ setup = false, legacy = false, onUnlock, onCreate }) {
   const [value, setValue] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -12,9 +15,25 @@ export default function LockScreen({ customCode, onUnlock }) {
     event.preventDefault();
     const code = value.trim();
     if (!code) return;
-    setBusy(true);
     setError("");
+
+    if (setup) {
+      if (code.length < MIN_LENGTH) {
+        setError(`Use at least ${MIN_LENGTH} characters for your access code.`);
+        return;
+      }
+      if (code !== repeat.trim()) {
+        setError("The two codes do not match.");
+        return;
+      }
+    }
+
+    setBusy(true);
     try {
+      if (setup) {
+        await onCreate(code);
+        return;
+      }
       const ok = await verifyCode(code);
       if (ok) await onUnlock(code);
       else setError("That code does not match. Try again.");
@@ -33,31 +52,35 @@ export default function LockScreen({ customCode, onUnlock }) {
             <Lock className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--neo-ink-soft)]">Welcome</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--neo-ink-soft)]">
+              {setup ? "First start" : "Welcome back"}
+            </p>
             <h1 className="font-heading text-xl font-semibold text-[color:var(--neo-ink)]">MyBusiness</h1>
           </div>
         </div>
 
         <p className="mt-4 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
-          Enter your access code to open the workspace. Everything stays on this device.
+          {setup
+            ? "Choose the access code for this workspace. It locks your data on this device and opens it again on every start."
+            : "Enter your access code to open the workspace. Everything stays on this device."}
         </p>
 
         <form onSubmit={submit} className="mt-5 space-y-3">
           <label className="block">
             <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--neo-ink-soft)]">
-              Access code
+              {setup ? "New access code" : "Access code"}
             </span>
             <div className="relative">
               <input
                 type={visible ? "text" : "password"}
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
-                placeholder="Your access code"
+                placeholder={setup ? `At least ${MIN_LENGTH} characters` : "Your access code"}
                 autoFocus
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
-                autoComplete="current-password"
+                autoComplete={setup ? "new-password" : "current-password"}
                 className="neo-input pr-11"
               />
               <button
@@ -71,18 +94,44 @@ export default function LockScreen({ customCode, onUnlock }) {
             </div>
           </label>
 
+          {setup ? (
+            <label className="block">
+              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--neo-ink-soft)]">
+                Repeat access code
+              </span>
+              <input
+                type={visible ? "text" : "password"}
+                value={repeat}
+                onChange={(event) => setRepeat(event.target.value)}
+                placeholder="Same code again"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="new-password"
+                className="neo-input"
+              />
+            </label>
+          ) : null}
+
           {error ? <p className="text-[11px] font-medium text-[color:var(--neo-danger)]">{error}</p> : null}
 
           <button type="submit" disabled={busy || !value.trim()} className="neo-btn neo-btn-accent w-full px-5 py-3 text-sm font-semibold">
-            {busy ? "Checking…" : "Unlock"}
+            {busy ? (setup ? "Setting up…" : "Checking…") : setup ? "Create workspace" : "Unlock"}
           </button>
         </form>
 
-        {!customCode ? (
-          <p className="mt-4 rounded-xl neo-inset-sm px-3 py-2 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
-            First start: the default access code is <span className="font-semibold text-[color:var(--neo-ink)]">MyBusiness</span>. You can
-            change it in Settings.
-          </p>
+        {setup ? (
+          <div className="mt-4 space-y-2">
+            {legacy ? (
+              <p className="rounded-xl neo-inset-sm px-3 py-2 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
+                This device still holds a workspace from before the access code was yours to choose. That data was locked with the old
+                built-in code, so creating a code here starts a fresh workspace.
+              </p>
+            ) : null}
+            <p className="rounded-xl neo-inset-sm px-3 py-2 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
+              There is no way to recover a forgotten code, and it also unlocks your encrypted backups. Write it down somewhere safe.
+            </p>
+          </div>
         ) : null}
       </div>
     </div>

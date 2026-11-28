@@ -73,6 +73,12 @@ export function lockStorage() {
   keyPromise = null;
 }
 
+// Whether a wrapped data key is already on this device (left by an earlier install).
+export function hasStoredKey() {
+  if (typeof window === "undefined") return false;
+  return Boolean(window.localStorage.getItem(KEY_STORAGE));
+}
+
 export function isStorageUnlocked() {
   return Boolean(keyBytes);
 }
