@@ -78,6 +78,7 @@ export const HELP_MODULES = [
       "Monthly gross-to-net runs with payroll tax, pension and social premiums",
       "Checks before finalizing: IBAN, citizen number, contracts and reconciliation",
       "Submit or finalize several runs at once, and run holiday allowance",
+      "Every payslip opens as a PDF preview, ready to download or print; Export report saves all payslips in one file",
     ],
   },
   {

@@ -7,7 +7,7 @@ import Surface from "@/components/neo/Surface";
 import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
-import PayslipDialog from "@/components/payroll/PayslipDialog";
+import PayslipPreviewDialog from "@/components/payroll/PayslipPreviewDialog";
 import RunExportMenu from "@/components/payroll/RunExportMenu";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
@@ -225,7 +225,7 @@ function RunDetail() {
         </Section>
       </div>
 
-      <Section title="Payslips" description="Tap a payslip to see the full gross-to-net breakdown.">
+      <Section title="Payslips" description="Tap a payslip to preview its PDF, then download or print it.">
         {run.payslips.length === 0 ? (
           <EmptyState title="No payslips in this run" description="No employees were employed in this period." />
         ) : (
@@ -300,7 +300,7 @@ function RunDetail() {
         </div>
       </Section>
 
-      <PayslipDialog
+      <PayslipPreviewDialog
         open={Boolean(selected)}
         onOpenChange={(value) => setSelected(value ? selected : null)}
         run={run}

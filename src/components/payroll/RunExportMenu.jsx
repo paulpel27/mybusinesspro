@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { downloadPayrollCsv, downloadPayrollPdf } from "@/lib/payrollExport";
+import { downloadAllPayslipsPdf } from "@/lib/payslipPdf";
 import { formatMonth } from "@/lib/format";
 
 export default function RunExportMenu({ run, employees, settings }) {
@@ -17,6 +18,15 @@ export default function RunExportMenu({ run, employees, settings }) {
     setBusy(true);
     try {
       await downloadPayrollPdf(run, employees, settings);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportPayslips = async () => {
+    setBusy(true);
+    try {
+      await downloadAllPayslipsPdf({ run, employees, settings });
     } finally {
       setBusy(false);
     }
@@ -36,6 +46,9 @@ export default function RunExportMenu({ run, employees, settings }) {
         </DropdownMenuLabel>
         <DropdownMenuItem onClick={exportPdf} disabled={busy} className="gap-2 rounded-xl px-2 py-2 text-xs">
           <FileText className="h-3.5 w-3.5 text-[color:var(--neo-accent)]" /> PDF report
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={exportPayslips} disabled={busy} className="gap-2 rounded-xl px-2 py-2 text-xs">
+          <FileText className="h-3.5 w-3.5 text-[color:var(--neo-ink-soft)]" /> All payslips (one PDF)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => downloadPayrollCsv(run, employees, settings)} className="gap-2 rounded-xl px-2 py-2 text-xs">
           <FileSpreadsheet className="h-3.5 w-3.5 text-[color:var(--neo-ok)]" /> CSV for Excel

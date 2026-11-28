@@ -8,7 +8,7 @@ import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import EmployeeDialog from "@/components/employees/EmployeeDialog";
-import PayslipDialog from "@/components/payroll/PayslipDialog";
+import PayslipPreviewDialog from "@/components/payroll/PayslipPreviewDialog";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth, formatNumber, fullName, initialsOf } from "@/lib/format";
 import { LEAVE_TYPES, leaveBalance } from "@/lib/payroll";
@@ -228,7 +228,7 @@ function EmployeeDetail() {
       </div>
 
       <EmployeeDialog open={editOpen} onOpenChange={setEditOpen} employee={employee} />
-      <PayslipDialog
+      <PayslipPreviewDialog
         open={slipOpen}
         onOpenChange={setSlipOpen}
         run={selectedSlip?.run}
