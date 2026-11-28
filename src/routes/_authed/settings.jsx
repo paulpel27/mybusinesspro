@@ -8,7 +8,9 @@ import { Field, Input } from "@/components/neo/Inputs";
 import AccessCodeSection from "@/components/settings/AccessCodeSection";
 import BackupSection from "@/components/settings/BackupSection";
 import LogoField from "@/components/settings/LogoField";
+import NumberingSection from "@/components/settings/NumberingSection";
 import { useData } from "@/lib/DataContext";
+import { nextInvoiceNumberFor } from "@/lib/invoiceNumbering";
 
 export const Route = createFileRoute("/_authed/settings")({ component: SettingsPage });
 
@@ -23,10 +25,11 @@ const NUMERIC_KEYS = [
   "taxCreditMonthly",
   "leaveDaysPerYear",
   "hoursPerDay",
+  "invoiceNumberNext",
 ];
 
 function SettingsPage() {
-  const { settings, ready, saveSettings, logActivity } = useData();
+  const { settings, ready, saveSettings, logActivity, ledgerInvoices } = useData();
   const [form, setForm] = useState(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,6 +38,9 @@ function SettingsPage() {
     if (!settings) return;
     setForm({
       ...settings,
+      autoInvoiceNumber: settings.autoInvoiceNumber !== false,
+      invoiceNumberPrefix: settings.invoiceNumberPrefix ?? "INV-{year}-",
+      invoiceNumberNext: settings.invoiceNumberNext ?? "",
       taxBrackets: (settings.taxBrackets || []).map((bracket) => ({
         upTo: bracket.upTo === null || bracket.upTo === undefined ? "" : bracket.upTo,
         rate: bracket.rate,
@@ -63,6 +69,10 @@ function SettingsPage() {
         upTo: bracket.upTo === "" ? null : Number(bracket.upTo),
         rate: Number(bracket.rate) || 0,
       }));
+      payload.autoInvoiceNumber = Boolean(form.autoInvoiceNumber);
+      if (!(payload.invoiceNumberNext >= 1)) {
+        payload.invoiceNumberNext = nextInvoiceNumberFor(payload, ledgerInvoices).sequence;
+      }
       await saveSettings(payload);
       await logActivity("Payroll settings updated", "settings");
       setStatus("Settings saved");
@@ -113,6 +123,12 @@ function SettingsPage() {
             </Field>
           </div>
         </Section>
+
+        <NumberingSection
+          form={form}
+          invoices={ledgerInvoices}
+          onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+        />
 
         <Section title="Payroll rates" description="Used by the gross-to-net calculation for every new run.">
           <div className="grid gap-4 sm:grid-cols-2">

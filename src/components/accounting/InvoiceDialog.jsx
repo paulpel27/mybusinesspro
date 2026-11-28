@@ -6,9 +6,11 @@ import { useData } from "@/lib/DataContext";
 import { formatEUR } from "@/lib/format";
 import { buildInvoiceEntries, documentTotals, invoiceLines, nextInvoiceNumber, todayIso } from "@/lib/accounting";
 import { paymentDueDate } from "@/lib/sales";
+import { invoiceNumberingEnabled, nextInvoiceNumberFor, sequenceFromNumber } from "@/lib/invoiceNumbering";
 
 export default function InvoiceDialog({ open, onOpenChange, record, type = "sales" }) {
-  const { ledgerInvoices, ledgerEntries, salesItems, save, removeRecord, logActivity } = useData();
+  const { ledgerInvoices, ledgerEntries, salesItems, save, removeRecord, logActivity, settings, saveSettings } = useData();
+  const autoNumbering = invoiceNumberingEnabled(settings);
   const [form, setForm] = useState({
     type,
     number: "",
@@ -52,7 +54,10 @@ export default function InvoiceDialog({ open, onOpenChange, record, type = "sale
     const term = 30;
     setForm({
       type,
-      number: nextInvoiceNumber(ledgerInvoices, type),
+      number:
+        type === "sales" && autoNumbering
+          ? nextInvoiceNumberFor(settings, ledgerInvoices).number
+          : nextInvoiceNumber(ledgerInvoices, type),
       contactName: "",
       date: todayIso(),
       paymentTermDays: term,
@@ -103,6 +108,10 @@ export default function InvoiceDialog({ open, onOpenChange, record, type = "sale
       for (const entry of buildInvoiceEntries(saved)) {
         await save("ledgerEntries", entry);
       }
+      if (!record && saved.type === "sales" && autoNumbering) {
+        const { prefix, sequence } = nextInvoiceNumberFor(settings, ledgerInvoices);
+        await saveSettings({ invoiceNumberNext: Math.max(sequence, sequenceFromNumber(saved.number, prefix) + 1) });
+      }
       await logActivity(
         `${saved.type === "sales" ? "Sales" : "Purchase"} invoice ${saved.number} ${record ? "updated" : "created"} for ${saved.contactName}`,
         "sales"
@@ -132,7 +141,11 @@ export default function InvoiceDialog({ open, onOpenChange, record, type = "sale
                   setForm((prev) => ({
                     ...prev,
                     type: event.target.value,
-                    number: record ? prev.number : nextInvoiceNumber(ledgerInvoices, event.target.value),
+                    number: record
+                      ? prev.number
+                      : event.target.value === "sales" && autoNumbering
+                        ? nextInvoiceNumberFor(settings, ledgerInvoices).number
+                        : nextInvoiceNumber(ledgerInvoices, event.target.value),
                   }))
                 }
               >
@@ -140,8 +153,16 @@ export default function InvoiceDialog({ open, onOpenChange, record, type = "sale
                 <option value="purchase">Purchase invoice</option>
               </Select>
             </Field>
-            <Field label="Invoice number">
-              <Input value={form.number} onChange={set("number")} required />
+            <Field
+              label="Invoice number"
+              hint={autoNumbering && form.type === "sales" && !record ? "Generated automatically" : undefined}
+            >
+              <Input
+                value={form.number}
+                onChange={set("number")}
+                readOnly={autoNumbering && form.type === "sales" && !record}
+                required
+              />
             </Field>
             <Field label="Contact" className="sm:col-span-2">
               <Input value={form.contactName} onChange={set("contactName")} placeholder="Kade Holding B.V." required />

@@ -7,6 +7,7 @@ import {
   expandVatLines,
 } from "@/lib/accounting";
 import { getAll, put, STORES } from "@/lib/db";
+import { nextInvoiceNumberFor } from "@/lib/invoiceNumbering";
 
 const EMPLOYEES = [
   {
@@ -545,6 +546,7 @@ function buildLedgerSeed(journals) {
 
 export function buildSeed() {
   const settings = { ...DEFAULT_SETTINGS, id: "company" };
+  settings.invoiceNumberNext = nextInvoiceNumberFor(settings, INVOICES).sequence;
   const employees = EMPLOYEES.map((employee) => ({ ...employee }));
 
   const months = ["2026-08", "2026-09", "2026-10", "2026-11"];

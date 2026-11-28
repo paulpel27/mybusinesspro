@@ -12,11 +12,12 @@ import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { todayIso } from "@/lib/accounting";
 import { CONTRACT_FREQUENCIES, advanceDate, contractDue, paymentDueDate, quoteTotals } from "@/lib/sales";
+import { formatInvoiceNumber, nextInvoiceNumberFor, resolvePrefix } from "@/lib/invoiceNumbering";
 
 export const Route = createFileRoute("/_authed/sales/contracts")({ component: ContractsPage });
 
 function ContractsPage() {
-  const { contracts, ledgerInvoices, ready, save, removeRecord, logActivity } = useData();
+  const { contracts, ledgerInvoices, ready, save, removeRecord, logActivity, settings, saveSettings } = useData();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,20 +38,27 @@ function ContractsPage() {
     if (!due.length) return;
     setBusy(true);
     try {
-      const year = today.slice(0, 4);
-      let counter = ledgerInvoices.reduce((max, invoice) => {
-        const match = String(invoice.number || "").match(/(\d+)$/);
-        return match ? Math.max(max, Number(match[1])) : max;
-      }, 0);
+      const prefix = resolvePrefix(settings?.invoiceNumberPrefix);
+      let sequence = nextInvoiceNumberFor(settings, ledgerInvoices).sequence;
+      const taken = new Set(ledgerInvoices.map((invoice) => String(invoice.number || "")));
+      const takeNumber = () => {
+        let number = formatInvoiceNumber(prefix, sequence);
+        while (taken.has(number)) {
+          sequence += 1;
+          number = formatInvoiceNumber(prefix, sequence);
+        }
+        taken.add(number);
+        sequence += 1;
+        return number;
+      };
       let created = 0;
       for (const contract of due) {
         let runDate = contract.nextRunDate;
         let guard = 0;
         while (runDate <= today && guard < 12) {
-          counter += 1;
           await save("ledgerInvoices", {
             type: "sales",
-            number: `INV-${year}-${String(counter).padStart(3, "0")}`,
+            number: takeNumber(),
             contactName: contract.customerName,
             description: contract.description || "Recurring invoice",
             date: runDate,
@@ -69,6 +77,7 @@ function ContractsPage() {
           runDate = nextRunDate;
         }
       }
+      if (created) await saveSettings({ invoiceNumberNext: sequence });
       await logActivity(`${created} recurring invoice${created === 1 ? "" : "s"} prepared from contracts`, "sales");
     } finally {
       setBusy(false);

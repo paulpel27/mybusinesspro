@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS = {
   taxCreditMonthly: 285,
   leaveDaysPerYear: 25,
   hoursPerDay: 8,
+  autoInvoiceNumber: true,
+  invoiceNumberPrefix: "INV-{year}-",
   taxBrackets: [
     { upTo: 38883, rate: 35.82 },
     { upTo: 78426, rate: 37.56 },
