@@ -1,9 +1,12 @@
 // Local access code that opens the app at startup. The code itself is never
 // stored: only a salted PBKDF2 hash, kept apart from the workspace records so a
-// backup never carries the code. There is no built-in default: the first start
-// asks the user to choose the code for this device.
+// backup never carries the code.
 const STORAGE_KEY = "mybusiness.access-code.v1";
+const DEFAULT_CODE = "MyBusiness";
 const ITERATIONS = 150000;
+// Salt for the built-in code, so the database key can already be wrapped before
+// anyone has chosen a code of their own.
+const DEFAULT_SALT = new Uint8Array([13, 42, 7, 88, 101, 55, 23, 190, 64, 12, 9, 77, 201, 33, 150, 5]);
 
 const encoder = new TextEncoder();
 
@@ -36,8 +39,7 @@ export function hasCustomCode() {
 export async function verifyCode(code) {
   if (typeof window === "undefined") return false;
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  // No code on this device yet: nothing can be verified, the workspace has to be set up first.
-  if (!stored) return false;
+  if (!stored) return code === DEFAULT_CODE;
   try {
     const { salt, hash } = JSON.parse(stored);
     const candidate = await hashCode(code, fromBase64(salt));
@@ -55,9 +57,14 @@ export async function setAccessCode(code) {
 
 // The salt belonging to the code that is active right now.
 export function codeSalt() {
-  if (typeof window === "undefined") throw new Error("The access code is only available in the browser");
+  if (typeof window === "undefined") return DEFAULT_SALT;
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (!stored) throw new Error("No access code has been set on this device");
-  const parsed = JSON.parse(stored);
-  return fromBase64(parsed.salt);
+  if (!stored) return DEFAULT_SALT;
+  try {
+    return fromBase64(JSON.parse(stored).salt);
+  } catch {
+    return DEFAULT_SALT;
+  }
 }
+
+export { DEFAULT_CODE };

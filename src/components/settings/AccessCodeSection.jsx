@@ -20,8 +20,8 @@ export default function AccessCodeSection() {
     setStatus("");
     setError("");
     const next = form.next.trim();
-    if (next.length < 6) {
-      setError("Use at least 6 characters for the new code.");
+    if (next.length < 4) {
+      setError("Use at least 4 characters for the new code.");
       return;
     }
     if (next !== form.repeat.trim()) {

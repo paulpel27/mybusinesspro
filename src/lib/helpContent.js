@@ -229,7 +229,7 @@ export const WORKSPACE_NOTES = [
 ];
 
 export const SECURITY_NOTES = [
-  "On every start MyBusiness asks for your access code before anything else opens. On the first start you choose the code yourself; the app ships with no built-in code.",
+  "On every start MyBusiness asks for your access code before anything else opens. The first time, the code is MyBusiness.",
   "The local database is encrypted with AES-256 (GCM). Its key is locked with your access code, so the records on disk cannot be read without it.",
   "Settings → Data encryption shows the live status: the cipher, how the key is protected and how many records are stored encrypted. It warns you while the built-in default code is still in use.",
   "Change the code in Settings → Access code: enter the current code, then the new one twice. The same data key is re-locked with the new code, so your records stay readable. The new code applies from the next start of the app.",
