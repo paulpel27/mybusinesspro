@@ -11,6 +11,7 @@ const TONE = {
 
 const DOT = {
   ok: "bg-[#23775b]",
+  accent: "bg-[#4c63d2]",
   warn: "bg-[#c4832a]",
   danger: "bg-[#c94f66]",
   neutral: "bg-[#9daec5]",
@@ -21,7 +22,12 @@ const LEGEND = [
   { tone: "warn", label: "Pending leave" },
   { tone: "danger", label: "Sickness" },
   { tone: "neutral", label: "Recovered / rejected" },
+  { tone: "accent", label: "Public holiday" },
 ];
+
+function shortHoliday(name) {
+  return name.replace(/^Eerste /, "1e ").replace(/^Tweede /, "2e ");
+}
 
 export default function MonthGrid({ cells, days, selected, onSelect }) {
   return (
@@ -46,11 +52,12 @@ export default function MonthGrid({ cells, days, selected, onSelect }) {
               key={cell.iso}
               type="button"
               onClick={() => onSelect(cell.iso)}
-              aria-label={`${cell.iso}, ${entries.length} away`}
+              aria-label={`${cell.iso}${cell.holiday ? `, ${cell.holiday}` : ""}, ${entries.length} away`}
               className={cn(
                 "flex min-h-[74px] flex-col gap-1 rounded-xl p-1.5 text-left transition sm:min-h-[96px] sm:p-2",
                 cell.inMonth ? "bg-white/45" : "bg-white/10",
                 cell.weekend && cell.inMonth ? "bg-white/25" : "",
+                cell.holiday && cell.inMonth ? "bg-[color:var(--neo-chip-accent-bg)]" : "",
                 active
                   ? "neo-inset ring-1 ring-[color:var(--neo-accent)]/40"
                   : cell.inMonth
@@ -70,6 +77,16 @@ export default function MonthGrid({ cells, days, selected, onSelect }) {
               >
                 {cell.day}
               </span>
+
+              {cell.holiday ? (
+                <span
+                  title={cell.holiday}
+                  className="truncate rounded px-1 py-0.5 text-[9px] font-bold leading-none text-[color:var(--neo-chip-accent-ink)]"
+                >
+                  {shortHoliday(cell.holiday)}
+                </span>
+              ) : null}
+
               <span className="flex flex-wrap gap-0.5">
                 {entries.slice(0, 2).map((entry) => (
                   <span

@@ -1,5 +1,5 @@
-// Combines approved and pending leave requests with sickness cases into one
-// month grid, so availability can be checked per day.
+// Combines approved and pending leave requests with sickness cases and public
+// holidays into one month grid, so availability and payroll can be planned per day.
 
 import { ABSENCE_TYPES, monthRange, todayIso } from "@/lib/absence";
 import { LEAVE_TYPES } from "@/lib/payroll";
@@ -20,7 +20,7 @@ function toneFor(kind, status) {
   return "neutral";
 }
 
-export function buildMonth({ leaveRequests, absences, employees, period }) {
+export function buildMonth({ leaveRequests, absences, employees, period, holidays = {} }) {
   const { start, end } = monthRange(period);
   const first = new Date(`${start}T00:00:00Z`);
   const offset = (first.getUTCDay() + 6) % 7; // Monday first
@@ -69,18 +69,42 @@ export function buildMonth({ leaveRequests, absences, employees, period }) {
 
   const days = {};
   const cells = [];
+  let workingDays = 0;
+  let absenceDays = 0;
+  let busiest = null;
+
   for (let index = 0; index < cellCount; index += 1) {
     const date = new Date(first.getTime() + (index - offset) * DAY);
     const iso = isoOf(date);
+    const inPeriod = iso >= start && iso <= end;
+    const weekend = [0, 6].includes(date.getUTCDay());
+    const holiday = holidays[iso] || null;
+    const away = inPeriod ? inMonth.filter((entry) => entry.start <= iso && entry.end >= iso) : [];
+    days[iso] = away;
+
+    if (inPeriod && !weekend && !holiday) {
+      workingDays += 1;
+      absenceDays += away.length;
+      if (away.length > 0 && (!busiest || away.length > busiest.count)) {
+        busiest = { iso, count: away.length };
+      }
+    }
+
     cells.push({
       iso,
       day: date.getUTCDate(),
-      inMonth: iso >= start && iso <= end,
-      weekend: [0, 6].includes(date.getUTCDay()),
+      inMonth: inPeriod,
+      weekend,
+      holiday,
+      away: away.length,
       isToday: iso === today,
     });
-    days[iso] = inMonth.filter((entry) => entry.start <= iso && entry.end >= iso);
   }
 
-  return { cells, days, entries: inMonth };
+  const monthHolidays = Object.keys(holidays)
+    .filter((date) => date >= start && date <= end)
+    .sort()
+    .map((date) => ({ date, name: holidays[date] }));
+
+  return { cells, days, entries: inMonth, holidays: monthHolidays, workingDays, absenceDays, busiest };
 }

@@ -9,16 +9,22 @@ const STATUS_LABEL = {
   recovered: "recovered",
 };
 
-export default function DayDetails({ iso, entries }) {
+export default function DayDetails({ iso, entries, holiday }) {
   return (
     <div>
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--neo-ink-soft)]">
         {formatDate(iso)}
       </p>
 
+      {holiday ? (
+        <p className="mt-2 flex items-center gap-2 rounded-2xl bg-[color:var(--neo-chip-accent-bg)] px-3 py-2 text-xs font-semibold text-[color:var(--neo-chip-accent-ink)]">
+          Public holiday · {holiday}
+        </p>
+      ) : null}
+
       {entries.length === 0 ? (
         <p className="mt-3 rounded-2xl neo-inset-sm p-3 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
-          Everyone is available on this day.
+          {holiday ? "No absences on this public holiday." : "Everyone is available on this day."}
         </p>
       ) : (
         <ul className="mt-3 space-y-2">
