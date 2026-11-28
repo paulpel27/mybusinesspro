@@ -79,6 +79,7 @@ export const HELP_MODULES = [
       "Checks before finalizing: IBAN, citizen number, contracts and reconciliation",
       "Submit or finalize several runs at once, and run holiday allowance",
       "Every payslip opens as a PDF preview, ready to download or print; Export report saves all payslips in one file",
+      "Payroll reports export the wage tax and social security declaration per month as a CSV for the tax authorities",
     ],
   },
   {

@@ -12,6 +12,7 @@ import TaxSplitChart from "@/components/payroll/TaxSplitChart";
 import TaxTrendChart from "@/components/payroll/TaxTrendChart";
 import DepartmentCostChart from "@/components/payroll/DepartmentCostChart";
 import EmployeeCostTable from "@/components/payroll/EmployeeCostTable";
+import TaxDeclarationCard from "@/components/payroll/TaxDeclarationCard";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatPercent } from "@/lib/format";
 import { payrollReport, payrollYears } from "@/lib/payrollReports";
@@ -19,7 +20,7 @@ import { payrollReport, payrollYears } from "@/lib/payrollReports";
 export const Route = createFileRoute("/_authed/payroll/reports")({ component: PayrollReportsPage });
 
 function PayrollReportsPage() {
-  const { payrollRuns, ready } = useData();
+  const { payrollRuns, employees, settings, ready } = useData();
   const [year, setYear] = useState(String(new Date().getFullYear()));
 
   if (!ready) return <Loading />;
@@ -109,6 +110,14 @@ function PayrollReportsPage() {
           )}
         </Section>
       </div>
+
+      <TaxDeclarationCard
+        runs={payrollRuns}
+        employees={employees}
+        settings={settings}
+        year={year}
+        report={report}
+      />
 
       <Section title="Payroll per employee" description="Year to date, highest employer cost first.">
         {report.byEmployee.length ? (
