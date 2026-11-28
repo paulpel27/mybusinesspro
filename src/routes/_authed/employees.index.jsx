@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Plus, Search, Trash2, Users } from "lucide-react";
+import { ChevronRight, Plus, Search, Trash2, Upload, Users } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -9,6 +9,7 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import { Input, Select } from "@/components/neo/Inputs";
 import EmployeeDialog from "@/components/employees/EmployeeDialog";
+import ImportEmployeesDialog from "@/components/employees/ImportEmployeesDialog";
 import SelectionBar from "@/components/neo/SelectionBar";
 import useSelection from "@/hooks/useSelection";
 import { useData } from "@/lib/DataContext";
@@ -23,6 +24,7 @@ function EmployeesPage() {
   const [department, setDepartment] = useState("all");
   const [status, setStatus] = useState("active");
   const [open, setOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [bulk, setBulk] = useState({ status: "", department: "" });
   const [busy, setBusy] = useState(false);
   const { selected, isSelected, toggle, clear, selectAll } = useSelection();
@@ -92,6 +94,9 @@ function EmployeesPage() {
         title="Employees"
         description="Personal details, contracts and salary. Everything a payroll run needs."
       >
+        <button type="button" onClick={() => setImportOpen(true)} className="neo-btn px-5 py-3 text-sm font-semibold">
+          <Upload className="h-4 w-4" /> Import CSV
+        </button>
         <button type="button" onClick={() => setOpen(true)} className="neo-btn neo-btn-accent px-5 py-3 text-sm font-semibold">
           <Plus className="h-4 w-4" /> Add employee
         </button>
@@ -227,6 +232,7 @@ function EmployeesPage() {
       </Section>
 
       <EmployeeDialog open={open} onOpenChange={setOpen} />
+      <ImportEmployeesDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }
