@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, CircleAlert, Plus, ReceiptText, Users, Wallet } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
@@ -12,16 +13,18 @@ import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth, fullName, initialsOf } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
 import { agingBuckets, isOutstanding, todayIso } from "@/lib/accounting";
-import { cashFlowSeries, cashOnHand, payrollCostSeries } from "@/lib/dashboard";
+import { cashFlowSeries, cashOnHand, payrollCostSeries, payrollSeriesFor } from "@/lib/dashboard";
 import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import OutstandingChart from "@/components/dashboard/OutstandingChart";
 import PayrollCostChart from "@/components/dashboard/PayrollCostChart";
 import PayrollNetChart from "@/components/dashboard/PayrollNetChart";
+import PayrollFilter from "@/components/dashboard/PayrollFilter";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
 function Dashboard() {
   const { employees, payrollRuns, leaveRequests, expenses, activity, settings, ledgerAccounts, ledgerEntries, ledgerInvoices, ready } = useData();
+  const [payrollFilter, setPayrollFilter] = useState("all");
 
   if (!ready) return <Loading label="Opening your workspace…" />;
 
@@ -41,6 +44,9 @@ function Dashboard() {
   const outstanding = agingBuckets(salesInvoices, today);
   const openInvoiceCount = salesInvoices.filter(isOutstanding).length;
   const payrollSeries = payrollCostSeries(payrollRuns, 6);
+  const departments = [...new Set(employees.map((employee) => employee.department).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const categories = [...new Set(employees.map((employee) => employee.contractType).filter(Boolean))];
+  const filteredPayrollSeries = payrollSeriesFor(payrollRuns, employees, payrollFilter, 6);
 
   return (
     <div className="space-y-6 neo-rise">
@@ -129,8 +135,9 @@ function Dashboard() {
           title="Payroll cost and net salary"
           description="Monthly employer cost against what the team takes home. Hover a month for the exact breakdown."
           className="xl:col-span-2"
+          action={<PayrollFilter value={payrollFilter} onChange={setPayrollFilter} departments={departments} categories={categories} />}
         >
-          <PayrollNetChart series={payrollSeries} />
+          <PayrollNetChart series={filteredPayrollSeries} filtered={payrollFilter !== "all"} />
         </Section>
 
         <Surface className="flex flex-col p-5 sm:p-6">

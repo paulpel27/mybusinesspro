@@ -9,9 +9,18 @@ const LEGEND = [
   { label: "Net salary", color: CHART_COLORS.ok },
 ];
 
-export default function PayrollNetChart({ series }) {
+export default function PayrollNetChart({ series, filtered = false }) {
   if (series.length === 0) {
-    return <EmptyState title="No payroll history yet" description="Your first calculated run appears here." />;
+    return (
+      <EmptyState
+        title={filtered ? "Nothing for this selection" : "No payroll history yet"}
+        description={
+          filtered
+            ? "None of the recent payroll runs include payslips for this department or category."
+            : "Your first calculated run appears here."
+        }
+      />
+    );
   }
 
   return (

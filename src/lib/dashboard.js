@@ -45,18 +45,61 @@ export function cashFlowSeries(entries, today, months = 6) {
 }
 
 // Employer cost and net salary per payroll run, split into gross wages and employer premiums.
-export function payrollCostSeries(runs, months = 6) {
-  return [...runs]
-    .reverse()
-    .slice(-months)
-    .map((run) => ({
+// A filter of "department:<name>" or "category:<contractType>" sums only the matching payslips;
+// "all" (or no filter) uses the run totals.
+export function payrollSeriesFor(runs, employees, filter = "all", months = 6) {
+  const ordered = [...runs].reverse().slice(-months);
+  const separator = typeof filter === "string" ? filter.indexOf(":") : -1;
+
+  const rows = ordered.map((run) => {
+    if (separator < 0) {
+      return {
+        period: run.period,
+        label: monthShort(run.period),
+        gross: round2(run.gross),
+        premiums: round2((run.pensionEmployer || 0) + (run.socialEmployer || 0)),
+        total: round2(run.employerCost),
+        tax: round2(run.tax),
+        net: round2(run.net),
+        employeeCount: run.employeeCount || 0,
+      };
+    }
+
+    const dimension = filter.slice(0, separator);
+    const value = filter.slice(separator + 1);
+    const contractById = new Map((employees || []).map((employee) => [employee.id, employee.contractType || ""]));
+    const slips = (run.payslips || []).filter((slip) =>
+      dimension === "department"
+        ? (slip.department || "") === value
+        : (contractById.get(slip.employeeId) || "") === value
+    );
+
+    const sums = slips.reduce(
+      (acc, slip) => ({
+        gross: acc.gross + (Number(slip.gross) || 0),
+        premiums: acc.premiums + (Number(slip.pensionEmployer) || 0) + (Number(slip.socialEmployer) || 0),
+        total: acc.total + (Number(slip.employerCost) || 0),
+        tax: acc.tax + (Number(slip.tax) || 0),
+        net: acc.net + (Number(slip.net) || 0),
+      }),
+      { gross: 0, premiums: 0, total: 0, tax: 0, net: 0 }
+    );
+
+    return {
       period: run.period,
       label: monthShort(run.period),
-      gross: round2(run.gross),
-      premiums: round2((run.pensionEmployer || 0) + (run.socialEmployer || 0)),
-      total: round2(run.employerCost),
-      tax: round2(run.tax),
-      net: round2(run.net),
-      employeeCount: run.employeeCount || 0,
-    }));
+      gross: round2(sums.gross),
+      premiums: round2(sums.premiums),
+      total: round2(sums.total),
+      tax: round2(sums.tax),
+      net: round2(sums.net),
+      employeeCount: slips.length,
+    };
+  });
+
+  return rows.some((row) => row.employeeCount > 0) ? rows : [];
+}
+
+export function payrollCostSeries(runs, months = 6) {
+  return payrollSeriesFor(runs, [], "all", months);
 }
