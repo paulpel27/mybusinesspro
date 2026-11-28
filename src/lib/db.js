@@ -116,6 +116,19 @@ export async function clearAll() {
   );
 }
 
+// Proof for the settings screen: how many rows are on disk, and how many of them
+// are encrypted. Reads the raw rows, so it never needs the key.
+export async function storageEncryptionStatus() {
+  let rows = 0;
+  let encrypted = 0;
+  for (const store of STORES) {
+    const stored = await readRows(store);
+    rows += stored.length;
+    encrypted += stored.filter((row) => row && row.__enc).length;
+  }
+  return { rows, encrypted, plain: rows - encrypted };
+}
+
 // Records written before the database was encrypted are saved again encrypted.
 export async function encryptExistingRecords() {
   for (const store of STORES) {

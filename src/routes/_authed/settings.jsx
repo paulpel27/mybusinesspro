@@ -7,6 +7,7 @@ import Loading from "@/components/neo/Loading";
 import { Field, Input } from "@/components/neo/Inputs";
 import AccessCodeSection from "@/components/settings/AccessCodeSection";
 import BackupSection from "@/components/settings/BackupSection";
+import EncryptionSection from "@/components/settings/EncryptionSection";
 import LogoField from "@/components/settings/LogoField";
 import NumberingSection from "@/components/settings/NumberingSection";
 import { useData } from "@/lib/DataContext";
@@ -194,6 +195,8 @@ function SettingsPage() {
         <BackupSection />
         <AccessCodeSection />
       </div>
+
+      <EncryptionSection />
     </div>
   );
 }
