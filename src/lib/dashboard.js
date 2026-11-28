@@ -44,7 +44,7 @@ export function cashFlowSeries(entries, today, months = 6) {
   return series;
 }
 
-// Employer cost per payroll run, split into gross wages and employer premiums.
+// Employer cost and net salary per payroll run, split into gross wages and employer premiums.
 export function payrollCostSeries(runs, months = 6) {
   return [...runs]
     .reverse()
@@ -55,5 +55,8 @@ export function payrollCostSeries(runs, months = 6) {
       gross: round2(run.gross),
       premiums: round2((run.pensionEmployer || 0) + (run.socialEmployer || 0)),
       total: round2(run.employerCost),
+      tax: round2(run.tax),
+      net: round2(run.net),
+      employeeCount: run.employeeCount || 0,
     }));
 }

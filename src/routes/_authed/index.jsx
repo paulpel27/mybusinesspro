@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, CircleAlert, Plus, ReceiptText, Users, Wallet } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import PageHeader from "@/components/neo/PageHeader";
 import Surface from "@/components/neo/Surface";
 import Section from "@/components/neo/Section";
@@ -10,13 +9,14 @@ import Loading from "@/components/neo/Loading";
 import EmptyState from "@/components/neo/EmptyState";
 import ModulesGrid from "@/components/ModulesGrid";
 import { useData } from "@/lib/DataContext";
-import { formatDate, formatEUR, formatMonth, fullName, initialsOf, monthShort } from "@/lib/format";
+import { formatDate, formatEUR, formatMonth, fullName, initialsOf } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
 import { agingBuckets, isOutstanding, todayIso } from "@/lib/accounting";
 import { cashFlowSeries, cashOnHand, payrollCostSeries } from "@/lib/dashboard";
 import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import OutstandingChart from "@/components/dashboard/OutstandingChart";
 import PayrollCostChart from "@/components/dashboard/PayrollCostChart";
+import PayrollNetChart from "@/components/dashboard/PayrollNetChart";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
@@ -32,10 +32,6 @@ function Dashboard() {
   const openApprovals = pendingLeave.length + pendingExpenses.length;
   const current = payrollRuns[0] || null;
   const byId = (id) => employees.find((employee) => employee.id === id);
-  const chartData = [...payrollRuns]
-    .reverse()
-    .slice(-6)
-    .map((run) => ({ period: run.period, label: monthShort(run.period), cost: run.employerCost }));
 
   const today = todayIso();
   const cash = cashOnHand(ledgerAccounts, ledgerEntries, today);
@@ -129,30 +125,12 @@ function Dashboard() {
       </Section>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Section title="Employer cost trend" description="Gross wages plus employer pension and social premiums." className="xl:col-span-2">
-          {chartData.length === 0 ? (
-            <EmptyState title="No payroll history yet" description="Your first calculated run appears here." />
-          ) : (
-            <div className="h-[240px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.3)" strokeDasharray="3 6" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#6d788c" }} />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#9aa4b6" }} tickFormatter={(value) => `${Math.round(value / 1000)}k`} />
-                  <Tooltip
-                    cursor={{ fill: "rgba(76,99,210,0.06)" }}
-                    contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 12px 30px rgba(42,50,68,0.16)", fontSize: 12 }}
-                    formatter={(value) => [formatEUR(value), "Employer cost"]}
-                  />
-                  <Bar dataKey="cost" radius={[8, 8, 4, 4]} maxBarSize={38}>
-                    {chartData.map((entry, index) => (
-                      <Cell key={entry.period} fill={index === chartData.length - 1 ? "#4c63d2" : "#b9c4e4"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+        <Section
+          title="Payroll cost and net salary"
+          description="Monthly employer cost against what the team takes home. Hover a month for the exact breakdown."
+          className="xl:col-span-2"
+        >
+          <PayrollNetChart series={payrollSeries} />
         </Section>
 
         <Surface className="flex flex-col p-5 sm:p-6">
