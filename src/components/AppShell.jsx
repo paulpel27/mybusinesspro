@@ -33,6 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
 import TabBar from "@/components/mobile/TabBar";
+import QuickCreate from "@/components/QuickCreate";
 import WorkspaceActions from "@/components/workspace/WorkspaceActions";
 
 const NAV = [
@@ -229,6 +230,7 @@ export default function AppShell({ children }) {
       </main>
 
       <TabBar />
+      <QuickCreate />
     </div>
   );
 }
