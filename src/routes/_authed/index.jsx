@@ -19,6 +19,7 @@ import OutstandingChart from "@/components/dashboard/OutstandingChart";
 import PayrollCostChart from "@/components/dashboard/PayrollCostChart";
 import PayrollNetChart from "@/components/dashboard/PayrollNetChart";
 import PayrollFilter from "@/components/dashboard/PayrollFilter";
+import ContributionSection from "@/components/dashboard/ContributionSection";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
@@ -125,6 +126,8 @@ function Dashboard() {
           </div>
         </Section>
       </div>
+
+      <ContributionSection runs={payrollRuns} />
 
       <Section title="Modules" description="Every part of the workspace, one click away.">
         <ModulesGrid />
