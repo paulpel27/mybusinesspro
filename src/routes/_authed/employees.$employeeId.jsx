@@ -235,6 +235,7 @@ function EmployeeDetail() {
         slip={selectedSlip?.slip}
         employee={employee}
         settings={settings}
+        runs={payrollRuns}
       />
     </div>
   );

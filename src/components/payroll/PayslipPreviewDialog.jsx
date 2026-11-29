@@ -5,7 +5,7 @@ import { formatMonth } from "@/lib/format";
 import { buildPayslipPdf, downloadPayslipPdf } from "@/lib/payslipPdf";
 
 // Shows the actual PDF in the browser before it is downloaded or printed.
-export default function PayslipPreviewDialog({ open, onOpenChange, run, slip, employee, settings }) {
+export default function PayslipPreviewDialog({ open, onOpenChange, run, slip, employee, settings, runs }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -17,7 +17,7 @@ export default function PayslipPreviewDialog({ open, onOpenChange, run, slip, em
     setError("");
     if (!open || !run || !slip) return undefined;
 
-    buildPayslipPdf({ run, slip, employee, settings })
+    buildPayslipPdf({ run, slip, employee, settings, runs })
       .then((doc) => {
         if (!alive) return;
         created = String(doc.output("bloburl"));
@@ -31,14 +31,14 @@ export default function PayslipPreviewDialog({ open, onOpenChange, run, slip, em
       alive = false;
       if (created) URL.revokeObjectURL(created);
     };
-  }, [open, run, slip, employee, settings]);
+  }, [open, run, slip, employee, settings, runs]);
 
   if (!run || !slip) return null;
 
   const download = async () => {
     setBusy(true);
     try {
-      await downloadPayslipPdf({ run, slip, employee, settings });
+      await downloadPayslipPdf({ run, slip, employee, settings, runs });
     } finally {
       setBusy(false);
     }

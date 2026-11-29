@@ -10,6 +10,7 @@ import RunDialog from "@/components/payroll/RunDialog";
 import RunRow from "@/components/payroll/RunRow";
 import BulkRunActions from "@/components/payroll/BulkRunActions";
 import DateRangeFilter from "@/components/filters/DateRangeFilter";
+import { downloadAllPayslipsPdf } from "@/lib/payslipPdf";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
@@ -23,7 +24,7 @@ const STATUS_FILTERS = [
 ];
 
 function PayrollPage() {
-  const { payrollRuns, ready } = useData();
+  const { payrollRuns, employees, settings, ready } = useData();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState([]);
   const [status, setStatus] = useState("all");
@@ -39,6 +40,8 @@ function PayrollPage() {
   const visibleRuns = payrollRuns.filter(
     (run) => (status === "all" || run.status === status) && inPeriodRange(run.period, range.from, range.to)
   );
+
+  const downloadPayslips = (run) => downloadAllPayslipsPdf({ run, employees, settings, runs: payrollRuns });
 
   const toggle = (id) =>
     setSelected((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
@@ -121,6 +124,7 @@ function PayrollPage() {
                     run={run}
                     selected={selected.includes(run.id)}
                     onSelect={toggle}
+                    onDownloadPayslips={downloadPayslips}
                   />
                 ))}
               </ul>

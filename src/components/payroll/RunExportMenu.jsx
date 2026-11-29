@@ -11,7 +11,7 @@ import { downloadPayrollCsv, downloadPayrollPdf } from "@/lib/payrollExport";
 import { downloadAllPayslipsPdf } from "@/lib/payslipPdf";
 import { formatMonth } from "@/lib/format";
 
-export default function RunExportMenu({ run, employees, settings }) {
+export default function RunExportMenu({ run, employees, settings, runs }) {
   const [busy, setBusy] = useState(false);
 
   const exportPdf = async () => {
@@ -26,7 +26,7 @@ export default function RunExportMenu({ run, employees, settings }) {
   const exportPayslips = async () => {
     setBusy(true);
     try {
-      await downloadAllPayslipsPdf({ run, employees, settings });
+      await downloadAllPayslipsPdf({ run, employees, settings, runs });
     } finally {
       setBusy(false);
     }

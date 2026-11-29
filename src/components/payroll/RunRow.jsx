@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Lock } from "lucide-react";
+import { ChevronRight, FileText, Lock } from "lucide-react";
 import Badge, { STATUS_TONES } from "@/components/neo/Badge";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS, isRunLocked } from "@/lib/payroll";
 
-export default function RunRow({ run, selected, onSelect }) {
+export default function RunRow({ run, selected, onSelect, onDownloadPayslips }) {
   const locked = isRunLocked(run);
 
   return (
@@ -48,6 +48,17 @@ export default function RunRow({ run, selected, onSelect }) {
         <Badge tone={STATUS_TONES[run.status] || "neutral"}>{RUN_STATUS_LABELS[run.status] || run.status}</Badge>
         <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--neo-ink-soft)]" />
       </Link>
+      {onDownloadPayslips ? (
+        <button
+          type="button"
+          onClick={() => onDownloadPayslips(run)}
+          className="neo-btn h-9 w-9 shrink-0"
+          aria-label={`Download all payslips for ${formatMonth(run.period)}`}
+          title="Download all payslips (PDF)"
+        >
+          <FileText className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
     </li>
   );
 }

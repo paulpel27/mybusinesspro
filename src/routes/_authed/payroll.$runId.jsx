@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CircleCheck, Lock, RefreshCw, RotateCcw, Send, ShieldCheck, Trash2, TriangleAlert, Wallet } from "lucide-react";
+import { ArrowLeft, CircleCheck, FileText, Lock, RefreshCw, RotateCcw, Send, ShieldCheck, Trash2, TriangleAlert, Wallet } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Surface from "@/components/neo/Surface";
@@ -12,6 +12,7 @@ import RunExportMenu from "@/components/payroll/RunExportMenu";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS, buildJournalForRun, buildRun, isRunLocked, runChecks } from "@/lib/payroll";
+import { downloadAllPayslipsPdf } from "@/lib/payslipPdf";
 
 export const Route = createFileRoute("/_authed/payroll/$runId")({ component: RunDetail });
 
@@ -132,7 +133,15 @@ function RunDetail() {
         <Badge tone={STATUS_TONES[run.status] || "neutral"} className="px-3 py-1.5">
           {RUN_STATUS_LABELS[run.status] || run.status}
         </Badge>
-        <RunExportMenu run={run} employees={employees} settings={settings} />
+        <button
+          type="button"
+          onClick={() => downloadAllPayslipsPdf({ run, employees, settings, runs: payrollRuns })}
+          disabled={run.payslips.length === 0}
+          className="neo-btn px-4 py-3 text-xs font-semibold"
+        >
+          <FileText className="h-3.5 w-3.5" /> All payslips (PDF)
+        </button>
+        <RunExportMenu run={run} employees={employees} settings={settings} runs={payrollRuns} />
         {run.status === "draft" ? (
           <>
             <button type="button" onClick={recalculate} disabled={busy} className="neo-btn px-4 py-3 text-xs font-semibold">
@@ -307,6 +316,7 @@ function RunDetail() {
         slip={selected}
         employee={employees.find((employee) => employee.id === selected?.employeeId)}
         settings={settings}
+        runs={payrollRuns}
       />
     </div>
   );

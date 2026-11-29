@@ -28,7 +28,29 @@ function contractLabel(value) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function drawPayslip(doc, { run, slip, employee, settings = {} }) {
+const money = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+// Cumulative figures for this employee from every run in the same calendar year
+// up to and including this period, so the slip shows the year-to-date amounts.
+function yearToDate(runs, run, slip) {
+  const year = String(run.period || "").slice(0, 4);
+  const list = (runs && runs.length ? runs : [run]).filter(
+    (item) => String(item.period || "").slice(0, 4) === year && String(item.period) <= String(run.period)
+  );
+  const totals = { gross: 0, tax: 0, pension: 0, net: 0 };
+  list.forEach((item) =>
+    (item.payslips || []).forEach((row) => {
+      if (slip.employeeId && row.employeeId && row.employeeId !== slip.employeeId) return;
+      totals.gross = money(totals.gross + row.gross);
+      totals.tax = money(totals.tax + row.tax);
+      totals.pension = money(totals.pension + row.pensionEmployee);
+      totals.net = money(totals.net + row.net);
+    })
+  );
+  return totals;
+}
+
+function drawPayslip(doc, { run, slip, employee, settings = {}, runs }) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 48;
@@ -171,12 +193,36 @@ function drawPayslip(doc, { run, slip, employee, settings = {} }) {
     [null],
     ["Total employer cost", formatEUR(slip.employerCost, 2), true],
   ]);
-  y += boxHeight + 18;
+  y += boxHeight + 16;
+
+  // Year to date, so the slip carries the cumulative amounts the tax office asks for.
+  const ytd = yearToDate(runs, run, slip);
+  doc.setFillColor(WASH[0], WASH[1], WASH[2]);
+  doc.roundedRect(margin, y, right - margin, 64, 8, 8, "F");
+  write("YEAR TO DATE", margin + 14, y + 20, { size: 8, bold: true, color: SOFT });
+  const columnWidth = (right - margin - 28) / 4;
+  [
+    ["Gross pay", ytd.gross],
+    ["Payroll tax", ytd.tax],
+    ["Pension (employee)", ytd.pension],
+    ["Net paid", ytd.net],
+  ].forEach(([label, value], index) => {
+    const x = margin + 14 + index * columnWidth;
+    write(label, x, y + 37, { size: 8, color: GREY });
+    write(formatEUR(value, 2), x, y + 52, { size: 10.5, bold: true });
+  });
+  y += 64 + 18;
 
   write(
     "Calculated with the payroll settings of this workspace. Rates, brackets and premiums can be changed under Settings.",
     margin,
     y,
+    { size: 8, color: GREY }
+  );
+  write(
+    "Year to date covers every run in this calendar year up to and including this period.",
+    margin,
+    y + 12,
     { size: 8, color: GREY }
   );
 
@@ -187,19 +233,19 @@ function drawPayslip(doc, { run, slip, employee, settings = {} }) {
   write(`Salary slip ${period}`, right, pageHeight - 34, { size: 8, color: SOFT, align: "right" });
 }
 
-export async function buildPayslipPdf({ run, slip, employee, settings }) {
+export async function buildPayslipPdf({ run, slip, employee, settings, runs }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   doc.setProperties({
     title: `Salary slip ${run.period} ${slip.name}`,
     creator: settings?.companyName || "MyBusinessPro",
   });
-  drawPayslip(doc, { run, slip, employee, settings: settings || {} });
+  drawPayslip(doc, { run, slip, employee, settings: settings || {}, runs });
   return doc;
 }
 
 // One document with a page per employee, in the order of the payroll run.
-export async function buildAllPayslipsPdf({ run, employees = [], settings }) {
+export async function buildAllPayslipsPdf({ run, employees = [], settings, runs }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const slips = run.payslips || [];
@@ -211,6 +257,7 @@ export async function buildAllPayslipsPdf({ run, employees = [], settings }) {
       slip,
       employee: employees.find((item) => item.id === slip.employeeId),
       settings: settings || {},
+      runs,
     });
   });
   return doc;
@@ -224,12 +271,12 @@ export function payslipFileName(run, slip) {
   return `Payslip-${run.period}-${name}.pdf`;
 }
 
-export async function downloadPayslipPdf({ run, slip, employee, settings }) {
-  const doc = await buildPayslipPdf({ run, slip, employee, settings });
+export async function downloadPayslipPdf({ run, slip, employee, settings, runs }) {
+  const doc = await buildPayslipPdf({ run, slip, employee, settings, runs });
   doc.save(payslipFileName(run, slip));
 }
 
-export async function downloadAllPayslipsPdf({ run, employees = [], settings }) {
-  const doc = await buildAllPayslipsPdf({ run, employees, settings });
+export async function downloadAllPayslipsPdf({ run, employees = [], settings, runs }) {
+  const doc = await buildAllPayslipsPdf({ run, employees, settings, runs });
   doc.save(`Payslips-${run.period}.pdf`);
 }
