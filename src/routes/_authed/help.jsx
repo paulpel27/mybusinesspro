@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, HardDrive, Lock, Mail, Moon, Upload } from "lucide-react";
+import { ExternalLink, Filter, HardDrive, Lock, Mail, Moon, Upload } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import HelpModuleCard from "@/components/help/HelpModuleCard";
@@ -7,6 +7,7 @@ import ImportCard from "@/components/help/ImportCard";
 import LegalNotice from "@/components/help/LegalNotice";
 import {
   DATA_NOTES,
+  FILTER_NOTES,
   HELP_MODULES,
   IMPORT_NOTES,
   IMPORT_TABLES,
@@ -60,6 +61,20 @@ function HelpPage() {
             <HelpModuleCard key={module.to} module={module} />
           ))}
         </div>
+      </Section>
+
+      <Section
+        title="Filtering and reporting periods"
+        description="How to narrow a list or a chart to the period you are reporting on."
+      >
+        <ul className="space-y-2.5">
+          {FILTER_NOTES.map((note) => (
+            <li key={note} className="flex gap-2.5 text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
+              <Filter className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--neo-accent)]" />
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section
