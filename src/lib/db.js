@@ -1,7 +1,8 @@
-import { decryptRecord, encryptRecord } from "@/lib/workspaceCrypto";
+import { adoptWrappedKey, decryptRecord, encryptRecord, rewrapStorageKey, wrappedDataKey } from "@/lib/workspaceCrypto";
 
 const DB_NAME = "mybusiness";
 const DB_VERSION = 4;
+export const DATABASE_FORMAT = "mybusinesspro-database";
 
 export const STORES = [
   "employees",
@@ -92,6 +93,21 @@ export async function put(store, record) {
   );
 }
 
+// Writes rows that are already encrypted, straight back into a store.
+async function putRows(store, rows) {
+  if (!rows.length) return 0;
+  const db = await openDB();
+  return track(
+    new Promise((resolve, reject) => {
+      const tx = db.transaction(store, "readwrite");
+      const target = tx.objectStore(store);
+      rows.forEach((row) => target.put(row));
+      tx.oncomplete = () => resolve(rows.length);
+      tx.onerror = () => reject(tx.error);
+    }),
+  );
+}
+
 export async function remove(store, id) {
   const db = await openDB();
   return track(
@@ -127,6 +143,39 @@ export async function storageEncryptionStatus() {
     encrypted += stored.filter((row) => row && row.__enc).length;
   }
   return { rows, encrypted, plain: rows - encrypted };
+}
+
+// The whole database exactly as it sits on disk: every row still encrypted, plus
+// the wrapped data key, so the file opens with the access code on any device.
+export async function exportEncryptedDatabase() {
+  await flushWrites();
+  const stores = {};
+  for (const store of STORES) {
+    stores[store] = await readRows(store);
+  }
+  return {
+    format: DATABASE_FORMAT,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    key: wrappedDataKey(),
+    stores,
+  };
+}
+
+export function isDatabaseFile(value) {
+  return Boolean(value && typeof value === "object" && value.format === DATABASE_FORMAT && value.stores);
+}
+
+// Puts a database file back: its rows are encrypted with the key inside it, so
+// that key is opened with the code it was exported under and then re-wrapped
+// with the code in use now.
+export async function importEncryptedDatabase(file, fileCode, currentCode) {
+  await adoptWrappedKey(file.key, fileCode);
+  await clearAll();
+  for (const store of STORES) {
+    await putRows(store, file.stores[store] || []);
+  }
+  await rewrapStorageKey(currentCode);
 }
 
 // Records written before the database was encrypted are saved again encrypted.

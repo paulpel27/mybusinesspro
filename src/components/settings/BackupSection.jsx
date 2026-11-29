@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { Download, Lock, RotateCcw, Upload } from "lucide-react";
+import { Database, Download, Lock, RotateCcw, Upload } from "lucide-react";
 import Section from "@/components/neo/Section";
 import { Input } from "@/components/neo/Inputs";
 import { useData } from "@/lib/DataContext";
 import { useAccess } from "@/components/access/AccessGate";
 import { decryptBackup, encryptBackup, isEncryptedBackup } from "@/lib/backup";
+import { exportEncryptedDatabase, importEncryptedDatabase, isDatabaseFile } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
 
 export default function BackupSection() {
-  const { data, replaceAll, resetData, logActivity } = useData();
+  const { data, replaceAll, resetData, logActivity, reload } = useData();
   const { code } = useAccess();
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -33,6 +34,29 @@ export default function BackupSection() {
       setStatus("Encrypted backup downloaded. It opens with the access code you are using now.");
     } catch {
       setError("The backup could not be encrypted on this device.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The database itself: every row still encrypted with the workspace key.
+  const exportDatabase = async () => {
+    setBusy(true);
+    setStatus("");
+    setError("");
+    try {
+      const file = await exportEncryptedDatabase();
+      const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `mybusinesspro-database-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      await logActivity("Encrypted database exported", "settings");
+      setStatus("Encrypted database downloaded. It opens with the access code you are using now.");
+    } catch {
+      setError("The database could not be exported on this device.");
     } finally {
       setBusy(false);
     }
@@ -69,8 +93,8 @@ export default function BackupSection() {
       await restore(parsed);
       return;
     }
-    if (isEncryptedBackup(parsed)) {
-      setPending(parsed);
+    if (isDatabaseFile(parsed) || isEncryptedBackup(parsed)) {
+      setPending({ kind: isDatabaseFile(parsed) ? "database" : "backup", payload: parsed });
       setPassphrase("");
       return;
     }
@@ -82,7 +106,16 @@ export default function BackupSection() {
     setBusy(true);
     setError("");
     try {
-      const payload = await decryptBackup(pending, passphrase.trim());
+      const fileCode = passphrase.trim();
+      if (pending.kind === "database") {
+        await importEncryptedDatabase(pending.payload, fileCode, code);
+        await reload();
+        setPending(null);
+        setPassphrase("");
+        setStatus("Database restored from file");
+        return;
+      }
+      const payload = await decryptBackup(pending.payload, fileCode);
       if (!Array.isArray(payload.employees)) throw new Error("This backup does not contain workspace records.");
       await restore(payload);
     } catch (restoreError) {
@@ -133,6 +166,9 @@ export default function BackupSection() {
         <button type="button" onClick={exportBackup} disabled={busy} className="neo-btn px-4 py-2.5 text-xs font-semibold">
           <Download className="h-3.5 w-3.5" /> Export encrypted backup
         </button>
+        <button type="button" onClick={exportDatabase} disabled={busy} className="neo-btn px-4 py-2.5 text-xs font-semibold">
+          <Database className="h-3.5 w-3.5" /> Download database file
+        </button>
         <label className="neo-btn cursor-pointer px-4 py-2.5 text-xs font-semibold">
           <Upload className="h-3.5 w-3.5" /> Import backup
           <input type="file" accept="application/json,.json" onChange={chooseFile} className="hidden" />
@@ -176,8 +212,9 @@ export default function BackupSection() {
       <div className="mt-4 flex items-start gap-2 rounded-xl neo-inset-sm p-3 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
         <Lock className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Exports are encrypted with AES-256 and open with the access code you are using now. Keep that code safe: without it the
-          backup cannot be restored.
+          Exports are encrypted with AES-256 and open with the access code you are using now. The database file holds every record
+          exactly as stored on this device, still encrypted, and can be imported here again. Keep that code safe: without it neither
+          file can be opened.
         </span>
       </div>
     </Section>

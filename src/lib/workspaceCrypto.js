@@ -81,6 +81,28 @@ export async function rewrapStorageKey(newCode) {
   await storeWrapped(await deriveKek(newCode, codeSalt()));
 }
 
+// The data key as it is wrapped for storage, with the salt it was wrapped under,
+// so a database file carries everything needed to open it elsewhere.
+export function wrappedDataKey() {
+  if (typeof window === "undefined") return null;
+  const stored = window.localStorage.getItem(KEY_STORAGE);
+  if (!stored) return null;
+  try {
+    return { ...JSON.parse(stored), salt: toBase64(codeSalt()) };
+  } catch {
+    return null;
+  }
+}
+
+// Opens a data key taken from a database file, so its rows can be read again.
+export async function adoptWrappedKey(key, code) {
+  if (!key?.wrapped) throw new Error("This database file carries no key.");
+  const kek = await deriveKek(code, fromBase64(key.salt));
+  const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(key.iv) }, kek, fromBase64(key.wrapped));
+  keyBytes = new Uint8Array(raw);
+  keyPromise = null;
+}
+
 export function lockStorage() {
   keyBytes = null;
   keyPromise = null;
