@@ -17,6 +17,7 @@ import {
   Landmark,
   LayoutDashboard,
   Library,
+  LineChart,
   Menu,
   Package,
   Percent,
@@ -55,6 +56,7 @@ const NAV = [
     group: "Payroll",
     items: [
       { to: "/payroll", label: "Payroll runs", icon: Wallet },
+      { to: "/payroll/dashboard", label: "Payroll dashboard", icon: LineChart },
       { to: "/payroll/reports", label: "Payroll reports", icon: BarChart3 },
       { to: "/payroll/departments", label: "Department summaries", icon: Building2 },
       { to: "/payroll/history", label: "Salary history", icon: TrendingUp },
