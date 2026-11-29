@@ -9,16 +9,25 @@ import Loading from "@/components/neo/Loading";
 import RunDialog from "@/components/payroll/RunDialog";
 import RunRow from "@/components/payroll/RunRow";
 import BulkRunActions from "@/components/payroll/BulkRunActions";
+import DateRangeFilter from "@/components/filters/DateRangeFilter";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatMonth } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/payroll";
+import { inPeriodRange } from "@/lib/periodFilter";
 
 export const Route = createFileRoute("/_authed/payroll/")({ component: PayrollPage });
+
+const STATUS_FILTERS = [
+  { value: "all", label: "All" },
+  ...Object.entries(RUN_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+];
 
 function PayrollPage() {
   const { payrollRuns, ready } = useData();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState([]);
+  const [status, setStatus] = useState("all");
+  const [range, setRange] = useState({ from: "", to: "" });
   const year = new Date().getFullYear();
   const yearRuns = payrollRuns.filter((run) => run.period.startsWith(String(year)));
   const ytdCost = yearRuns.reduce((sum, run) => sum + (run.employerCost || 0), 0);
@@ -27,6 +36,9 @@ function PayrollPage() {
   const selectable = payrollRuns.filter((run) => run.status === "draft" || run.status === "pending");
   const selectedRuns = selectable.filter((run) => selected.includes(run.id));
   const allSelected = selectable.length > 0 && selectedRuns.length === selectable.length;
+  const visibleRuns = payrollRuns.filter(
+    (run) => (status === "all" || run.status === status) && inPeriodRange(run.period, range.from, range.to)
+  );
 
   const toggle = (id) =>
     setSelected((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
@@ -77,17 +89,42 @@ function PayrollPage() {
           />
         ) : (
           <>
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <DateRangeFilter from={range.from} to={range.to} onChange={setRange} mode="month" />
+              <div className="flex flex-wrap gap-1.5">
+                {STATUS_FILTERS.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setStatus(item.value)}
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                      status === item.value ? "neo-inset text-[color:var(--neo-accent)]" : "text-[color:var(--neo-ink-soft)] hover:bg-white/50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <BulkRunActions runs={selectedRuns} onClear={() => setSelected([])} />
-            <ul className="space-y-1.5">
-              {payrollRuns.map((run) => (
-                <RunRow
-                  key={run.id}
-                  run={run}
-                  selected={selected.includes(run.id)}
-                  onSelect={toggle}
-                />
-              ))}
-            </ul>
+            {visibleRuns.length === 0 ? (
+              <EmptyState
+                icon={Wallet}
+                title="No runs in this period"
+                description="Widen the period or pick another status."
+              />
+            ) : (
+              <ul className="space-y-1.5">
+                {visibleRuns.map((run) => (
+                  <RunRow
+                    key={run.id}
+                    run={run}
+                    selected={selected.includes(run.id)}
+                    onSelect={toggle}
+                  />
+                ))}
+              </ul>
+            )}
           </>
         )}
       </Section>

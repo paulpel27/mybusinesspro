@@ -9,9 +9,11 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import EntryDialog from "@/components/accounting/EntryDialog";
 import ImportEntriesDialog from "@/components/accounting/ImportEntriesDialog";
+import DateRangeFilter from "@/components/filters/DateRangeFilter";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
 import { JOURNALS, accountLabel, buildPayrollEntry } from "@/lib/accounting";
+import { inPeriodRange } from "@/lib/periodFilter";
 
 export const Route = createFileRoute("/_authed/accounting/entries")({ component: JournalEntriesPage });
 
@@ -26,12 +28,15 @@ function JournalEntriesPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [range, setRange] = useState({ from: "", to: "" });
   const [expanded, setExpanded] = useState(null);
 
   if (!ready) return <Loading />;
 
   const postedIds = new Set(ledgerEntries.map((entry) => entry.sourceId).filter(Boolean));
-  const filtered = ledgerEntries.filter((entry) => filter === "all" || entry.journal === filter);
+  const filtered = ledgerEntries.filter(
+    (entry) => (filter === "all" || entry.journal === filter) && inPeriodRange(entry.date, range.from, range.to)
+  );
   const totalDebit = ledgerEntries.reduce((sum, entry) => sum + (entry.debit || 0), 0);
   const payrollPosted = journals.filter((journal) => postedIds.has(journal.id)).length;
 
@@ -112,19 +117,22 @@ function JournalEntriesPage() {
         title="Ledger"
         description="Newest first. Open an entry to see its lines."
         action={
-          <div className="flex flex-wrap gap-1.5">
-            {FILTERS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setFilter(item.value)}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
-                  filter === item.value ? "neo-inset text-[color:var(--neo-accent)]" : "text-[color:var(--neo-ink-soft)] hover:bg-white/50"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <DateRangeFilter from={range.from} to={range.to} onChange={setRange} />
+            <div className="flex flex-wrap gap-1.5">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setFilter(item.value)}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                    filter === item.value ? "neo-inset text-[color:var(--neo-accent)]" : "text-[color:var(--neo-ink-soft)] hover:bg-white/50"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         }
       >

@@ -9,9 +9,11 @@ import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import InvoiceDialog from "@/components/accounting/InvoiceDialog";
 import ImportInvoicesDialog from "@/components/sales/ImportInvoicesDialog";
+import DateRangeFilter from "@/components/filters/DateRangeFilter";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { agingBuckets, buildInvoiceEntries, daysOverdue, documentTotals, isOutstanding, todayIso } from "@/lib/accounting";
+import { inPeriodRange } from "@/lib/periodFilter";
 
 export const Route = createFileRoute("/_authed/accounting/invoices")({ component: PurchaseInvoicesPage });
 
@@ -28,6 +30,7 @@ function PurchaseInvoicesPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [range, setRange] = useState({ from: "", to: "" });
 
   if (!ready) return <Loading />;
 
@@ -39,6 +42,7 @@ function PurchaseInvoicesPage() {
   const paidThisYear = purchases.filter((invoice) => invoice.status === "paid" && String(invoice.date).slice(0, 4) === today.slice(0, 4));
 
   const filtered = purchases.filter((invoice) => {
+    if (!inPeriodRange(invoice.date, range.from, range.to)) return false;
     if (filter === "all") return true;
     if (filter === "open") return isOutstanding(invoice);
     if (filter === "overdue") return isOutstanding(invoice) && invoice.dueDate && invoice.dueDate < today;
@@ -112,19 +116,22 @@ function PurchaseInvoicesPage() {
         title="Supplier invoices"
         description="Newest first."
         action={
-          <div className="flex flex-wrap gap-1.5">
-            {FILTERS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setFilter(item.value)}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
-                  filter === item.value ? "neo-inset text-[color:var(--neo-accent)]" : "text-[color:var(--neo-ink-soft)] hover:bg-white/50"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <DateRangeFilter from={range.from} to={range.to} onChange={setRange} />
+            <div className="flex flex-wrap gap-1.5">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setFilter(item.value)}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                    filter === item.value ? "neo-inset text-[color:var(--neo-accent)]" : "text-[color:var(--neo-ink-soft)] hover:bg-white/50"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         }
       >

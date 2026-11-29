@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
+import DateRangeFilter from "@/components/filters/DateRangeFilter";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -9,6 +11,7 @@ import Loading from "@/components/neo/Loading";
 import { useData } from "@/lib/DataContext";
 import { formatDate, formatEUR } from "@/lib/format";
 import { documentTotals, isOutstanding, round2, todayIso } from "@/lib/accounting";
+import { inPeriodRange } from "@/lib/periodFilter";
 
 export const Route = createFileRoute("/_authed/accounting/outstanding")({ component: OutstandingPage });
 
@@ -86,14 +89,16 @@ function AgeTable({ rows, label }) {
 
 function OutstandingPage() {
   const { ledgerInvoices, ready } = useData();
+  const [range, setRange] = useState({ from: "", to: "" });
 
   if (!ready) return <Loading />;
 
   const today = todayIso();
-  const debtors = ageAnalysis(ledgerInvoices.filter((invoice) => invoice.type === "sales"), today);
-  const creditors = ageAnalysis(ledgerInvoices.filter((invoice) => invoice.type === "purchase"), today);
-  const openSales = ledgerInvoices.filter((invoice) => invoice.type === "sales" && isOutstanding(invoice));
-  const openPurchases = ledgerInvoices.filter((invoice) => invoice.type === "purchase" && isOutstanding(invoice));
+  const scoped = ledgerInvoices.filter((invoice) => inPeriodRange(invoice.date, range.from, range.to));
+  const debtors = ageAnalysis(scoped.filter((invoice) => invoice.type === "sales"), today);
+  const creditors = ageAnalysis(scoped.filter((invoice) => invoice.type === "purchase"), today);
+  const openSales = scoped.filter((invoice) => invoice.type === "sales" && isOutstanding(invoice));
+  const openPurchases = scoped.filter((invoice) => invoice.type === "purchase" && isOutstanding(invoice));
   const sum = (rows) => rows.reduce((total, row) => total + row.total, 0);
 
   return (
@@ -102,7 +107,9 @@ function OutstandingPage() {
         eyebrow="Accounting"
         title="Outstanding items"
         description="Debtors and creditors per contact, with an age analysis in 30, 60 and 90 days."
-      />
+      >
+        <DateRangeFilter from={range.from} to={range.to} onChange={setRange} label="Invoice date" />
+      </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Debtors" value={formatEUR(sum(debtors))} hint={`${openSales.length} open sales invoices`} tone="accent" />

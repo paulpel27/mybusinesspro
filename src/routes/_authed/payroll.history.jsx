@@ -7,10 +7,12 @@ import Stat from "@/components/neo/Stat";
 import EmptyState from "@/components/neo/EmptyState";
 import Loading from "@/components/neo/Loading";
 import { Select } from "@/components/neo/Inputs";
+import DateRangeFilter from "@/components/filters/DateRangeFilter";
 import SalaryHistoryTable from "@/components/payroll/SalaryHistoryTable";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatNumber } from "@/lib/format";
 import { historyEmployees, salaryHistory } from "@/lib/salaryHistory";
+import { inPeriodRange } from "@/lib/periodFilter";
 
 export const Route = createFileRoute("/_authed/payroll/history")({
   component: SalaryHistoryPage,
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/_authed/payroll/history")({
 function SalaryHistoryPage() {
   const { payrollRuns, ready } = useData();
   const [picked, setPicked] = useState("");
+  const [range, setRange] = useState({ from: "", to: "" });
 
   if (!ready) return <Loading />;
 
@@ -27,8 +30,9 @@ function SalaryHistoryPage() {
   const employeeId = picked || employees[0]?.id || "";
   const employee = employees.find((row) => row.id === employeeId);
   const rows = employeeId ? salaryHistory(payrollRuns, employeeId) : [];
-  const latest = rows[rows.length - 1];
-  const first = rows[0];
+  const visibleRows = rows.filter((row) => inPeriodRange(row.period, range.from, range.to));
+  const latest = visibleRows[visibleRows.length - 1];
+  const first = visibleRows[0];
 
   return (
     <div className="space-y-6 neo-rise">
@@ -46,6 +50,7 @@ function SalaryHistoryPage() {
             ))}
           </Select>
         ) : null}
+        {employees.length ? <DateRangeFilter from={range.from} to={range.to} onChange={setRange} mode="month" /> : null}
       </PageHeader>
 
       {employees.length === 0 ? (
@@ -74,8 +79,8 @@ function SalaryHistoryPage() {
             />
             <Stat
               label="Months on record"
-              value={formatNumber(rows.length, 0)}
-              hint={first ? `From ${first.period} to ${latest.period}` : "No payroll yet"}
+              value={formatNumber(visibleRows.length, 0)}
+              hint={first ? `From ${first.period} to ${latest.period}` : "No payroll in this period"}
               icon={CalendarRange}
             />
           </div>
@@ -84,12 +89,12 @@ function SalaryHistoryPage() {
             title={employee?.name || "Salary history"}
             description={`${employee?.functionTitle || "Employee"}${
               employee?.department ? ` · ${employee.department}` : ""
-            } · ${formatNumber(rows.length, 0)} ${rows.length === 1 ? "month" : "months"} of payroll`}
-          >
-            {rows.length ? (
-              <SalaryHistoryTable rows={rows} />
+            } · ${formatNumber(visibleRows.length, 0)} ${visibleRows.length === 1 ? "month" : "months"} of payroll`}
+            >
+            {visibleRows.length ? (
+            <SalaryHistoryTable rows={visibleRows} />
             ) : (
-              <EmptyState icon={Wallet} title="No regular payroll for this employee" description="Only regular monthly runs are shown here." />
+            <EmptyState icon={Wallet} title="No months in this period" description="Widen the period to see this employee's payslips." />
             )}
           </Section>
         </>
