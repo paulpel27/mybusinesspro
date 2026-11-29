@@ -166,7 +166,7 @@ export const HELP_MODULES = [
 export const IMPORT_NOTES = [
   "Every list that can grow has an Import CSV button next to its New button: employees, sales invoices, purchase invoices, journal entries and the chart of accounts.",
   "Pick a file, review the preview, then confirm. Nothing is written until you press Import, and rows with problems are left out instead of stopping the rest.",
-  "Columns are matched by their header name, ignoring case, spaces and punctuation. English and Dutch labels both work, and comma, semicolon and tab separated files are all read.",
+  "Headers do not have to match exactly: case, spaces and punctuation are ignored, and any wording that mentions the field is recognised (E-mailadres, Telefoonnummer, Bruto maandsalaris, Salaris per maand, Job title …), in English or Dutch. The preview lists which columns were recognised and which were left out. Comma, semicolon and tab separated files are all read.",
   "Amounts may use a comma or a dot as decimal separator (4.250,50 and 4250.50 both read as 4250.50). Dates may be written as 2026-11-02, 02-11-2026 or 02/11/2026.",
   "Download template writes a CSV with the exact columns and one example row, so you can fill it in and import it back.",
   "Rows that already exist are skipped, so importing the same file twice does not create doubles. Every import is written to this browser and shown in the activity list.",

@@ -10,6 +10,7 @@ export default function ImportEmployeesDialog({ open, onOpenChange }) {
     const parsed = parseEmployeeCsv(text, employees);
     if (parsed.error) return parsed;
     return {
+      mapping: parsed.mapping,
       rows: parsed.rows.map((row) => ({
         line: row.line,
         title: fullName(row.employee).trim() || "No name",
@@ -34,7 +35,7 @@ export default function ImportEmployeesDialog({ open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title="Import employees from CSV"
-      description="Columns are matched by header name, in English or Dutch. People whose email or full name already exists are skipped."
+      description="Payroll and contact columns are matched automatically, whatever the headers are called and in English or Dutch. People whose email or full name already exists are skipped."
       templateName="mybusinesspro-employees-template.csv"
       templateCsv={employeeCsvTemplate()}
       parse={parse}

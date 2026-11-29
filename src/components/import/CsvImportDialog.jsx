@@ -26,6 +26,7 @@ export default function CsvImportDialog({
   const inputRef = useRef(null);
   const [fileName, setFileName] = useState("");
   const [rows, setRows] = useState(null);
+  const [mapping, setMapping] = useState(null);
   const [error, setError] = useState("");
   const [importing, setImporting] = useState(false);
 
@@ -33,6 +34,7 @@ export default function CsvImportDialog({
     if (!open) return;
     setFileName("");
     setRows(null);
+    setMapping(null);
     setError("");
     setImporting(false);
     if (inputRef.current) inputRef.current.value = "";
@@ -43,10 +45,14 @@ export default function CsvImportDialog({
     setFileName(file.name);
     setError("");
     setRows(null);
+    setMapping(null);
     try {
       const parsed = parse(await file.text());
       if (parsed.error) setError(parsed.error);
-      else setRows(parsed.rows);
+      else {
+        setRows(parsed.rows);
+        setMapping(parsed.mapping || null);
+      }
     } catch {
       setError("That file could not be read. Save it as CSV and try again.");
     }
@@ -115,6 +121,20 @@ export default function CsvImportDialog({
                 {duplicates ? <Badge tone="neutral">{duplicates} already here</Badge> : null}
                 {invalid ? <Badge tone="danger">{invalid} with problems</Badge> : null}
               </div>
+
+              {mapping ? (
+                <div className="rounded-xl neo-inset-sm px-3 py-2 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
+                  <p>
+                    <span className="font-semibold text-[color:var(--neo-ink)]">Columns recognised:</span>{" "}
+                    {mapping.mapped.length ? mapping.mapped.join(", ") : "none"}
+                  </p>
+                  {mapping.ignored.length ? (
+                    <p className="mt-1">
+                      <span className="font-semibold text-[color:var(--neo-ink)]">Ignored:</span> {mapping.ignored.join(", ")}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
               <ul className="space-y-1.5">
                 {rows.slice(0, 8).map((row, index) => (
