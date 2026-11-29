@@ -57,6 +57,7 @@ const NAV = [
       { to: "/payroll", label: "Payroll runs", icon: Wallet },
       { to: "/payroll/reports", label: "Payroll reports", icon: BarChart3 },
       { to: "/payroll/departments", label: "Department summaries", icon: Building2 },
+      { to: "/payroll/history", label: "Salary history", icon: TrendingUp },
       { to: "/expenses", label: "Expenses", icon: ReceiptText },
     ],
   },
