@@ -48,7 +48,7 @@ export default function AccessCodeSection() {
   };
 
   return (
-    <Section title="Access code" description="The code MyBusiness asks for when it starts.">
+    <Section title="Access code" description="The code MyBusinessPro asks for when it starts.">
       <form onSubmit={submit} className="space-y-3">
         <Field label="Current code">
           <Input type="password" value={form.current} onChange={set("current")} autoComplete="current-password" />

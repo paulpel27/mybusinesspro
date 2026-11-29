@@ -42,7 +42,7 @@ function SalesReportsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `mybusiness-revenue-${range.label.replace(" ", "-")}.csv`;
+    link.download = `mybusinesspro-revenue-${range.label.replace(" ", "-")}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

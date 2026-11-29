@@ -19,7 +19,7 @@ export default function ImportAccountsDialog({ open, onOpenChange }) {
       onOpenChange={onOpenChange}
       title="Import a chart of accounts from CSV"
       description="Codes must be 3 to 5 digits and the type must be assets, liabilities, equity, revenue or expenses. Accounts whose code already exists are skipped."
-      templateName="mybusiness-chart-of-accounts-template.csv"
+      templateName="mybusinesspro-chart-of-accounts-template.csv"
       templateCsv={accountCsvTemplate()}
       parse={parse}
       onImport={runImport}

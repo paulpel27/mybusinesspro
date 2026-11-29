@@ -78,7 +78,7 @@ function AbsenceReportPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `mybusiness-absence-${year}.csv`;
+    link.download = `mybusinesspro-absence-${year}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

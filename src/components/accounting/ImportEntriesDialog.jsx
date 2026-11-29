@@ -19,7 +19,7 @@ export default function ImportEntriesDialog({ open, onOpenChange }) {
       onOpenChange={onOpenChange}
       title="Import journal entries from CSV"
       description="Enter net amounts per line and a VAT code: the VAT line is added automatically. Rows that share a reference become one entry, which must balance and use accounts from your chart."
-      templateName="mybusiness-journal-entries-template.csv"
+      templateName="mybusinesspro-journal-entries-template.csv"
       templateCsv={entryCsvTemplate()}
       parse={parse}
       onImport={runImport}

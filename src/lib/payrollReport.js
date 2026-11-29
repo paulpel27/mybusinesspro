@@ -51,7 +51,7 @@ export function buildPayrollReport(run, employees = [], settings = {}) {
   );
 
   return {
-    company: settings.companyName || "MyBusiness",
+    company: settings.companyName || "MyBusinessPro",
     period: run.period,
     periodLabel: formatMonth(run.period),
     payDate: run.payDate,

@@ -151,7 +151,7 @@ function Brand() {
         M
       </span>
       <div className="min-w-0">
-        <p className="font-heading text-[15px] font-semibold leading-tight text-[color:var(--neo-ink)]">MyBusiness</p>
+        <p className="font-heading text-[15px] font-semibold leading-tight text-[color:var(--neo-ink)]">MyBusinessPro</p>
         <p className="text-[11px] tracking-wide text-[color:var(--neo-ink-soft)]">HR &amp; Payroll</p>
       </div>
     </div>

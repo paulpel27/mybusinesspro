@@ -23,7 +23,7 @@ function HelpPage() {
       <PageHeader
         eyebrow="Workspace"
         title="Help & documentation"
-        description="What every screen in MyBusiness does, how your records are stored, and the terms this software is offered under."
+        description="What every screen in MyBusinessPro does, how your records are stored, and the terms this software is offered under."
       />
 
       <Section title="Quick start" description="From an empty workspace to a complete month in four steps.">
@@ -106,7 +106,7 @@ function HelpPage() {
 
         <Section title="About this software" description="Who builds it and how to get in touch.">
           <p className="text-xs leading-relaxed text-[color:var(--neo-ink-soft)]">
-            MyBusiness is developed by <span className="font-semibold text-[color:var(--neo-ink)]">Peltagsoftware</span> in the
+            MyBusinessPro is developed by <span className="font-semibold text-[color:var(--neo-ink)]">Peltagsoftware</span> in the
             Netherlands.
           </p>
           <div className="mt-4 space-y-2">

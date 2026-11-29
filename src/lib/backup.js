@@ -56,7 +56,7 @@ export async function encryptBackup(data, passphrase) {
 }
 
 export async function decryptBackup(envelope, passphrase) {
-  if (!isEncryptedBackup(envelope)) throw new Error("This file is not an encrypted MyBusiness backup.");
+  if (!isEncryptedBackup(envelope)) throw new Error("This file is not an encrypted MyBusinessPro backup.");
   const key = await deriveKey(passphrase, fromBase64(envelope.salt));
   let plain;
   try {

@@ -29,7 +29,7 @@ export default function ImportInvoicesDialog({ open, onOpenChange, type = "sales
       description={`One row is one invoice line; rows with the same invoice number become one invoice. ${
         sales ? "Sent invoices" : "Invoices"
       } are booked to the ledger with their VAT. Existing invoice numbers are skipped.`}
-      templateName={`mybusiness-${type}-invoices-template.csv`}
+      templateName={`mybusinesspro-${type}-invoices-template.csv`}
       templateCsv={invoiceCsvTemplate()}
       parse={parse}
       onImport={runImport}

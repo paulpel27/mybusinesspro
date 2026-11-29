@@ -2,7 +2,10 @@
 // stored: only a salted PBKDF2 hash, kept apart from the workspace records so a
 // backup never carries the code.
 const STORAGE_KEY = "mybusiness.access-code.v1";
-const DEFAULT_CODE = "MyBusiness";
+const DEFAULT_CODE = "MyBusinessPro";
+// The built-in code from before the rename: records already encrypted under it
+// still open once, and are then re-wrapped with the current code.
+const LEGACY_DEFAULT_CODE = "MyBusiness";
 const ITERATIONS = 150000;
 // Salt for the built-in code, so the database key can already be wrapped before
 // anyone has chosen a code of their own.
@@ -39,7 +42,7 @@ export function hasCustomCode() {
 export async function verifyCode(code) {
   if (typeof window === "undefined") return false;
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (!stored) return code === DEFAULT_CODE;
+  if (!stored) return code === DEFAULT_CODE || code === LEGACY_DEFAULT_CODE;
   try {
     const { salt, hash } = JSON.parse(stored);
     const candidate = await hashCode(code, fromBase64(salt));
@@ -67,4 +70,4 @@ export function codeSalt() {
   }
 }
 
-export { DEFAULT_CODE };
+export { DEFAULT_CODE, LEGACY_DEFAULT_CODE };

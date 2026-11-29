@@ -26,7 +26,7 @@ export default function BackupSection() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "mybusiness-backup.json";
+      link.download = "mybusinesspro-backup.json";
       link.click();
       URL.revokeObjectURL(url);
       await logActivity("Encrypted backup exported", "settings");
@@ -62,7 +62,7 @@ export default function BackupSection() {
     try {
       parsed = JSON.parse(await file.text());
     } catch {
-      setError("This file is not a MyBusiness backup.");
+      setError("This file is not a MyBusinessPro backup.");
       return;
     }
     if (Array.isArray(parsed.employees)) {
@@ -74,7 +74,7 @@ export default function BackupSection() {
       setPassphrase("");
       return;
     }
-    setError("This file is not a MyBusiness backup.");
+    setError("This file is not a MyBusinessPro backup.");
   };
 
   const restoreEncrypted = async (event) => {

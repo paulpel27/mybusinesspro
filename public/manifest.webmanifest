@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "MyBusiness — HR & Payroll",
-  "short_name": "MyBusiness",
+  "name": "MyBusinessPro — HR & Payroll",
+  "short_name": "MyBusinessPro",
   "description": "Offline-first HR and payroll workspace: employees, payroll runs, leave, expenses, sales and bookkeeping, stored on this device.",
   "start_url": "/",
   "scope": "/",

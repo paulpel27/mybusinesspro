@@ -14,13 +14,13 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "MyBusiness — HR & Payroll" },
-      { name: "description", content: "MyBusiness is an offline-first HR and payroll workspace: employees, payroll runs, leave, expenses and the wage journal." },
+      { title: "MyBusinessPro — HR & Payroll" },
+      { name: "description", content: "MyBusinessPro is an offline-first HR and payroll workspace: employees, payroll runs, leave, expenses and the wage journal." },
       { name: "theme-color", content: "#e8ecf3" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "MyBusiness" },
+      { name: "apple-mobile-web-app-title", content: "MyBusinessPro" },
     ],
     // Installable PWA: manifest, icons and the offline worker live in public/.
     links: [

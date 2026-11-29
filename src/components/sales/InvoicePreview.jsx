@@ -10,7 +10,7 @@ export default function InvoicePreview({ invoice, settings = {}, template = "cla
   const banner = template === "banner";
   const compact = template === "compact";
 
-  const company = settings.companyName || "MyBusiness B.V.";
+  const company = settings.companyName || "MyBusinessPro B.V.";
   const contactLine = [
     [settings.street, [settings.postalCode, settings.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
     settings.email,

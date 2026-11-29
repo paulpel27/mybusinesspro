@@ -31,7 +31,7 @@ export async function downloadInvoicePdf(invoice, settings = {}, templateId) {
 
   const totals = documentTotals(invoice);
   const vatGroups = vatBreakdown(totals.lines);
-  const company = settings.companyName || "MyBusiness B.V.";
+  const company = settings.companyName || "MyBusinessPro B.V.";
   const numberLabel = invoice.creditOf ? "Credit note" : invoice.type === "purchase" ? "Purchase invoice" : "Invoice";
   const state = { y: 0 };
 

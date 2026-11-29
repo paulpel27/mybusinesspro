@@ -2,14 +2,14 @@
 // and the wage journal. Rates are configurable in Settings.
 
 export const DEFAULT_SETTINGS = {
-  companyName: "MyBusiness B.V.",
+  companyName: "MyBusinessPro B.V.",
   kvk: "87654321",
   taxNumber: "NL0042.58.901.B01",
   street: "Keizersgracht 241",
   postalCode: "1016 EA",
   city: "Amsterdam",
   country: "Netherlands",
-  email: "payroll@mybusiness.nl",
+  email: "payroll@mybusinesspro.nl",
   phone: "+31 20 123 4567",
   payFrequency: "monthly",
   payDay: 25,

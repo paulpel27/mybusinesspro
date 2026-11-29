@@ -115,7 +115,7 @@ export function downloadWageTaxCsv(runs, employees, settings, year) {
     )
   );
 
-  const slug = (settings?.companyName || "mybusiness")
+  const slug = (settings?.companyName || "mybusinesspro")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

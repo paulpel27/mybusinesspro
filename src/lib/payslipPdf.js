@@ -33,7 +33,7 @@ function drawPayslip(doc, { run, slip, employee, settings = {} }) {
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 48;
   const right = pageWidth - margin;
-  const company = settings.companyName || "MyBusiness B.V.";
+  const company = settings.companyName || "MyBusinessPro B.V.";
   const period = formatMonth(run.period);
   let y = 0;
 
@@ -192,7 +192,7 @@ export async function buildPayslipPdf({ run, slip, employee, settings }) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   doc.setProperties({
     title: `Salary slip ${run.period} ${slip.name}`,
-    creator: settings?.companyName || "MyBusiness",
+    creator: settings?.companyName || "MyBusinessPro",
   });
   drawPayslip(doc, { run, slip, employee, settings: settings || {} });
   return doc;
@@ -203,7 +203,7 @@ export async function buildAllPayslipsPdf({ run, employees = [], settings }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const slips = run.payslips || [];
-  doc.setProperties({ title: `Salary slips ${run.period}`, creator: settings?.companyName || "MyBusiness" });
+  doc.setProperties({ title: `Salary slips ${run.period}`, creator: settings?.companyName || "MyBusinessPro" });
   slips.forEach((slip, index) => {
     if (index > 0) doc.addPage();
     drawPayslip(doc, {

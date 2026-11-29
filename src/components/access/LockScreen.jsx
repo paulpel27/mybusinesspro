@@ -34,7 +34,7 @@ export default function LockScreen({ customCode, onUnlock }) {
           </span>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--neo-ink-soft)]">Welcome</p>
-            <h1 className="font-heading text-xl font-semibold text-[color:var(--neo-ink)]">MyBusiness</h1>
+            <h1 className="font-heading text-xl font-semibold text-[color:var(--neo-ink)]">MyBusinessPro</h1>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ export default function LockScreen({ customCode, onUnlock }) {
 
         {!customCode ? (
           <p className="mt-4 rounded-xl neo-inset-sm px-3 py-2 text-[11px] leading-relaxed text-[color:var(--neo-ink-soft)]">
-            First start: the default access code is <span className="font-semibold text-[color:var(--neo-ink)]">MyBusiness</span>. You can
+            First start: the default access code is <span className="font-semibold text-[color:var(--neo-ink)]">MyBusinessPro</span>. You can
             change it in Settings.
           </p>
         ) : null}

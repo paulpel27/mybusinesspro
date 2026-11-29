@@ -72,7 +72,7 @@ export default function PayslipPreviewDialog({ open, onOpenChange, run, slip, em
         <DialogHeader>
           <DialogTitle className="font-heading text-lg">Payslip {formatMonth(run.period)}</DialogTitle>
           <DialogDescription className="text-xs text-[color:var(--neo-ink-soft)]">
-            {slip.name} · {settings?.companyName || "MyBusiness"} · preview of the PDF
+            {slip.name} · {settings?.companyName || "MyBusinessPro"} · preview of the PDF
           </DialogDescription>
         </DialogHeader>
 

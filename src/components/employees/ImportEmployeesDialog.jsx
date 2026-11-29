@@ -35,7 +35,7 @@ export default function ImportEmployeesDialog({ open, onOpenChange }) {
       onOpenChange={onOpenChange}
       title="Import employees from CSV"
       description="Columns are matched by header name, in English or Dutch. People whose email or full name already exists are skipped."
-      templateName="mybusiness-employees-template.csv"
+      templateName="mybusinesspro-employees-template.csv"
       templateCsv={employeeCsvTemplate()}
       parse={parse}
       onImport={runImport}

@@ -52,7 +52,7 @@ function Dashboard() {
   return (
     <div className="space-y-6 neo-rise">
       <PageHeader
-        eyebrow={settings?.companyName || "MyBusiness"}
+        eyebrow={settings?.companyName || "MyBusinessPro"}
         title="Payroll overview"
         description={
           current

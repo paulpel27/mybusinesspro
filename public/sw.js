@@ -1,7 +1,7 @@
-// Offline shell for MyBusiness. All business data already lives in IndexedDB, so
+// Offline shell for MyBusinessPro. All business data already lives in IndexedDB, so
 // this worker only has to keep the document shell, the build assets and the fonts
 // so the app opens and runs with no network at all.
-const VERSION = "mybusiness-v2";
+const VERSION = "mybusinesspro-v2";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const FONTS = `${VERSION}-fonts`;

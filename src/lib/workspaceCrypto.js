@@ -1,7 +1,7 @@
 // Encryption at rest for the local database. One random AES-256-GCM key encrypts
 // every record; that key is itself wrapped with a key derived from the access
 // code, so the records can only be read after the code has been entered.
-import { codeSalt } from "@/lib/accessCode";
+import { codeSalt, DEFAULT_CODE, LEGACY_DEFAULT_CODE } from "@/lib/accessCode";
 
 const KEY_STORAGE = "mybusiness.data-key.v1";
 const ITERATIONS = 150000;
@@ -45,18 +45,31 @@ async function storeWrapped(kek) {
   window.localStorage.setItem(KEY_STORAGE, JSON.stringify({ iv: toBase64(iv), wrapped: toBase64(new Uint8Array(wrapped)) }));
 }
 
+async function unwrapWith(code, iv, wrapped) {
+  const kek = await deriveKek(code, codeSalt());
+  const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv) }, kek, fromBase64(wrapped));
+  return new Uint8Array(raw);
+}
+
 // Opens the database for this session: unwraps the data key with the code, or
 // creates one on the first start.
 export async function unlockStorage(code) {
-  const kek = await deriveKek(code, codeSalt());
   const stored = typeof window === "undefined" ? null : window.localStorage.getItem(KEY_STORAGE);
-  if (stored) {
-    const { iv, wrapped } = JSON.parse(stored);
-    const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv) }, kek, fromBase64(wrapped));
-    keyBytes = new Uint8Array(raw);
-  } else {
+  if (!stored) {
     keyBytes = crypto.getRandomValues(new Uint8Array(32));
-    await storeWrapped(kek);
+    await storeWrapped(await deriveKek(code, codeSalt()));
+    keyPromise = null;
+    return;
+  }
+  const { iv, wrapped } = JSON.parse(stored);
+  try {
+    keyBytes = await unwrapWith(code, iv, wrapped);
+  } catch (error) {
+    // Records wrapped with the previous built-in code are opened once with it
+    // and then re-wrapped with the current code.
+    if (code !== DEFAULT_CODE) throw error;
+    keyBytes = await unwrapWith(LEGACY_DEFAULT_CODE, iv, wrapped);
+    await storeWrapped(await deriveKek(code, codeSalt()));
   }
   keyPromise = null;
 }

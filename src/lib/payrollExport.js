@@ -43,7 +43,7 @@ export function downloadPayrollCsv(run, employees, settings) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `mybusiness-payroll-${report.period}.csv`;
+  link.download = `mybusinesspro-payroll-${report.period}.csv`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -164,5 +164,5 @@ export async function downloadPayrollPdf(run, employees, settings) {
     write(`Page ${page} of ${pages}`, right, pageHeight - margin + 4, { size: 7.5, color: SOFT, align: "right" });
   }
 
-  doc.save(`mybusiness-payroll-${report.period}.pdf`);
+  doc.save(`mybusinesspro-payroll-${report.period}.pdf`);
 }
