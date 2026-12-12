@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "peltagsoftware.MyBusinessPro",
+      "sha256_cert_fingerprints":
+        ["B3:19:8B:29:44:A1:0B:F4:3C:A4:AF:F5:86:9C:11:B8:FF:0C:93:C6:D8:FC:19:53:38:27:14:BE:2D:71:F4:5D"]
+    }
+  }
+]
