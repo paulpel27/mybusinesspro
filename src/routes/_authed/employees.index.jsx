@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Plus, Search, Trash2, Upload, Users } from "lucide-react";
+import { ChevronRight, FileText, Plus, Search, Trash2, Upload, Users } from "lucide-react";
+import { toast } from "sonner";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
@@ -15,11 +16,12 @@ import useSelection from "@/hooks/useSelection";
 import { useData } from "@/lib/DataContext";
 import { formatEUR, formatNumber, fullName, initialsOf } from "@/lib/format";
 import { leaveBalance } from "@/lib/payroll";
+import { downloadPayslipsZip } from "@/lib/payslipZip";
 
 export const Route = createFileRoute("/_authed/employees/")({ component: EmployeesPage });
 
 function EmployeesPage() {
-  const { employees, leaveRequests, settings, ready, save, removeRecord, logActivity } = useData();
+  const { employees, leaveRequests, payrollRuns, settings, ready, save, removeRecord, logActivity } = useData();
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
   const [status, setStatus] = useState("active");
@@ -64,6 +66,22 @@ function EmployeesPage() {
       await logActivity(`${selectedEmployees.length} employee${selectedEmployees.length === 1 ? "" : "s"} updated`, "employee");
       setBulk({ status: "", department: "" });
       clear();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const downloadZip = async () => {
+    if (!selectedEmployees.length) return;
+    setBusy(true);
+    try {
+      const count = await downloadPayslipsZip({ employees: selectedEmployees, runs: payrollRuns, settings });
+      if (!count) {
+        toast.error("No payslips found for the selected employees");
+        return;
+      }
+      toast.success(`${count} payslip${count === 1 ? "" : "s"} downloaded as ZIP`);
+      await logActivity(`${count} payslips downloaded as ZIP`, "payroll");
     } finally {
       setBusy(false);
     }
@@ -160,6 +178,9 @@ function EmployeesPage() {
               </option>
             ))}
           </Select>
+          <button type="button" onClick={downloadZip} disabled={busy} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
+            <FileText className="h-3 w-3" /> {busy ? "Preparing…" : "Payslips (ZIP)"}
+          </button>
           <button type="button" onClick={applyBulk} disabled={busy} className="neo-btn px-3 py-1.5 text-[11px] font-semibold">
             Update
           </button>
