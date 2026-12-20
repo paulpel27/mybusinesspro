@@ -115,6 +115,7 @@ const NAV = [
       { to: "/accounting/accounts", label: "Chart of accounts", icon: Library },
       { to: "/accounting/entries", label: "Journal entries", icon: Book },
       { to: "/accounting/invoices", label: "Purchase invoices", icon: FileText },
+      { to: "/costs", label: "Business costs", icon: Receipt },
       { to: "/accounting/outstanding", label: "Outstanding items", icon: Clock },
       { to: "/accounting/vat", label: "VAT return", icon: Percent },
       { to: "/accounting/reports", label: "Financial reports", icon: Scale },

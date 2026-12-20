@@ -19,6 +19,7 @@ const MODULES = [
   { to: "/payroll/reports", label: "Payroll reports", description: "Salary costs and tax breakdowns.", icon: BarChart3 },
   { to: "/leave", label: "Leave & absence", description: "Requests, balances and sickness cases.", icon: CalendarDays },
   { to: "/expenses", label: "Expenses", description: "Submit, approve and reimburse claims.", icon: ReceiptText },
+  { to: "/costs", label: "Business costs", description: "Log costs, categories and receipt photos.", icon: Receipt },
   { to: "/sales", label: "Sales & invoicing", description: "Quotations, invoices and contracts.", icon: Receipt },
   { to: "/crm", label: "CRM", description: "Contacts, deals and follow-ups.", icon: Handshake },
   { to: "/inventory", label: "Inventory & supply", description: "Stock, suppliers and purchase orders.", icon: Boxes },

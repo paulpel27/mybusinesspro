@@ -24,6 +24,8 @@ const EMPTY = {
   inventoryItems: [],
   inventoryMovements: [],
   purchaseOrders: [],
+  costs: [],
+  costReceipts: [],
   projects: [],
   projectTasks: [],
   projectTimeEntries: [],
@@ -62,6 +64,7 @@ export function DataProvider({ children }) {
     next.inventoryItems = next.inventoryItems.sort((a, b) => String(a.sku || "").localeCompare(String(b.sku || "")));
     next.inventoryMovements = next.inventoryMovements.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.purchaseOrders = next.purchaseOrders.sort((a, b) => String(b.orderDate || "").localeCompare(String(a.orderDate || "")));
+    next.costs = next.costs.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.projects = next.projects.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
     next.projectTasks = next.projectTasks.sort((a, b) => String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")));
     next.projectTimeEntries = next.projectTimeEntries.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -178,6 +181,8 @@ export function DataProvider({ children }) {
       inventoryItems: data.inventoryItems,
       inventoryMovements: data.inventoryMovements,
       purchaseOrders: data.purchaseOrders,
+      costs: data.costs,
+      costReceipts: data.costReceipts,
       projects: data.projects,
       projectTasks: data.projectTasks,
       projectTimeEntries: data.projectTimeEntries,

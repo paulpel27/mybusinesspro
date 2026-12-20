@@ -689,6 +689,17 @@ export const PROJECT_TIME_ENTRIES = [
   { id: "time-7", projectId: "prj-3", taskId: "task-8", employeeId: "", employeeName: "Sanne de Vries", date: "2026-12-15", hours: 4, note: "Outline of the manual", billable: false },
 ];
 
+export const COSTS = [
+  { id: "cost-1", date: "2026-01-14", supplier: "KPN Zakelijk", description: "Internet and telephony, January", category: "telecom", net: 74.38, vat: 15.62, vatRate: 21, paymentMethod: "directdebit", reference: "KPN-2026-0114", receiptId: "", notes: "", createdAt: "2026-01-14T09:00:00Z" },
+  { id: "cost-2", date: "2026-02-03", supplier: "Staples Nederland", description: "A4 paper and toner cartridges", category: "office", net: 168.5, vat: 35.39, vatRate: 21, paymentMethod: "card", reference: "STP-44812", receiptId: "", notes: "", createdAt: "2026-02-03T11:20:00Z" },
+  { id: "cost-3", date: "2026-03-02", supplier: "Adobe Systems", description: "Creative Cloud, twelve months", category: "software", net: 719, vat: 150.99, vatRate: 21, paymentMethod: "card", reference: "ADBE-2026-3391", receiptId: "", notes: "", createdAt: "2026-03-02T08:15:00Z" },
+  { id: "cost-4", date: "2026-04-16", supplier: "Van Dijk Accountants", description: "Annual accounts 2025", category: "professional", net: 2400, vat: 504, vatRate: 21, paymentMethod: "bank", reference: "VD-2026-0416", receiptId: "", notes: "Includes the corporate tax return.", createdAt: "2026-04-16T13:40:00Z" },
+  { id: "cost-5", date: "2026-06-11", supplier: "Shell", description: "Fuel and car wash", category: "vehicle", net: 92.4, vat: 19.4, vatRate: 21, paymentMethod: "card", reference: "SH-882014", receiptId: "", notes: "", createdAt: "2026-06-11T17:05:00Z" },
+  { id: "cost-6", date: "2026-09-08", supplier: "Google Ads", description: "Campaign for payroll services", category: "marketing", net: 750, vat: 157.5, vatRate: 21, paymentMethod: "card", reference: "GA-2026-0908", receiptId: "", notes: "", createdAt: "2026-09-08T10:00:00Z" },
+  { id: "cost-7", date: "2026-11-20", supplier: "Centraal Beheer", description: "Liability insurance, fourth quarter", category: "insurance", net: 145, vat: 0, vatRate: 0, paymentMethod: "directdebit", reference: "CB-556201", receiptId: "", notes: "Insurance is exempt from VAT.", createdAt: "2026-11-20T09:30:00Z" },
+  { id: "cost-8", date: "2026-12-09", supplier: "NS Zakelijk", description: "Train tickets to client visits", category: "travel", net: 64.2, vat: 5.78, vatRate: 9, paymentMethod: "card", reference: "NS-2026-1209", receiptId: "", notes: "", createdAt: "2026-12-09T18:20:00Z" },
+];
+
 const MODULE_STORES = [
   ["crmContacts", CRM_CONTACTS],
   ["crmDeals", CRM_DEALS],
@@ -697,6 +708,7 @@ const MODULE_STORES = [
   ["inventoryItems", INVENTORY_ITEMS],
   ["inventoryMovements", INVENTORY_MOVEMENTS],
   ["purchaseOrders", PURCHASE_ORDERS],
+  ["costs", COSTS],
   ["projects", PROJECTS],
   ["projectTasks", PROJECT_TASKS],
   ["projectTimeEntries", PROJECT_TIME_ENTRIES],

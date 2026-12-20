@@ -44,6 +44,7 @@ export const QUICK_START = [
   { title: "Invoice and book", text: "Send sales invoices; the ledger, VAT return and reports follow automatically." },
   { title: "Follow your customers", text: "Add contacts and deals in CRM, and log the follow-up that comes next." },
   { title: "Track stock and projects", text: "Keep articles, purchase orders, project tasks and logged hours in the same workspace." },
+  { title: "Book your costs", text: "Log supplier costs with their category and VAT, and attach the receipt photo for your tax file." },
 ];
 
 export const HELP_MODULES = [
@@ -165,6 +166,16 @@ export const HELP_MODULES = [
     title: "Expenses",
     icon: ReceiptText,
     points: ["Claims with category, amount and VAT", "Submit, approve and reimburse; reimbursed claims reach the ledger", "Filter by status"],
+  },
+  {
+    to: "/costs",
+    title: "Business costs",
+    icon: Receipt,
+    points: [
+      "Supplier costs with date, category, net amount and VAT",
+      "A photo of the receipt attached to each cost, kept in this browser with the record",
+      "Filter by year and category, see the deductible VAT and export a CSV for your accountant",
+    ],
   },
   {
     to: "/sales",

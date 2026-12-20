@@ -9,6 +9,7 @@ import {
 import { getAll, put, STORES } from "@/lib/db";
 import { nextInvoiceNumberFor } from "@/lib/invoiceNumbering";
 import {
+  COSTS,
   CRM_ACTIVITIES,
   CRM_CONTACTS,
   CRM_DEALS,
@@ -598,6 +599,7 @@ export function buildSeed() {
     inventoryItems: INVENTORY_ITEMS.map((row) => ({ ...row })),
     inventoryMovements: INVENTORY_MOVEMENTS.map((row) => ({ ...row })),
     purchaseOrders: PURCHASE_ORDERS.map((row) => ({ ...row })),
+    costs: COSTS.map((row) => ({ ...row })),
     projects: PROJECTS.map((row) => ({ ...row })),
     projectTasks: PROJECT_TASKS.map((row) => ({ ...row })),
     projectTimeEntries: PROJECT_TIME_ENTRIES.map((row) => ({ ...row })),
