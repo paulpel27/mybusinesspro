@@ -18,7 +18,7 @@ const EMPTY = {
 };
 
 export default function ActivityDialog({ open, onOpenChange, record, defaultContactId, defaultDealId }) {
-  const { contacts, deals, employees, save, logActivity } = useData();
+  const { crmContacts, crmDeals, employees, save, logActivity } = useData();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -30,15 +30,15 @@ export default function ActivityDialog({ open, onOpenChange, record, defaultCont
       setForm({ ...EMPTY, ...record });
       return;
     }
-    const deal = deals.find((row) => row.id === defaultDealId) || null;
+    const deal = crmDeals.find((row) => row.id === defaultDealId) || null;
     setForm({
       ...EMPTY,
-      contactId: defaultContactId || deal?.contactId || contacts[0]?.id || "",
+      contactId: defaultContactId || deal?.contactId || crmContacts[0]?.id || "",
       dealId: defaultDealId || "",
       dueDate: todayIso(),
       owner: employees[0] ? fullName(employees[0]) : "",
     });
-  }, [open, record, contacts, deals, employees, defaultContactId, defaultDealId]);
+  }, [open, record, crmContacts, crmDeals, employees, defaultContactId, defaultDealId]);
 
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
@@ -50,7 +50,7 @@ export default function ActivityDialog({ open, onOpenChange, record, defaultCont
     }
     setSaving(true);
     try {
-      const contact = contacts.find((row) => row.id === form.contactId);
+      const contact = crmContacts.find((row) => row.id === form.contactId);
       await save("crmActivities", {
         ...(record || {}),
         ...form,
@@ -94,7 +94,7 @@ export default function ActivityDialog({ open, onOpenChange, record, defaultCont
             <Field label="Contact">
               <Select value={form.contactId} onChange={set("contactId")}>
                 <option value="">No contact</option>
-                {contacts.map((contact) => (
+                {crmContacts.map((contact) => (
                   <option key={contact.id} value={contact.id}>
                     {contact.name}
                   </option>
@@ -104,7 +104,7 @@ export default function ActivityDialog({ open, onOpenChange, record, defaultCont
             <Field label="Deal">
               <Select value={form.dealId} onChange={set("dealId")}>
                 <option value="">No deal</option>
-                {deals.map((deal) => (
+                {crmDeals.map((deal) => (
                   <option key={deal.id} value={deal.id}>
                     {deal.title}
                   </option>

@@ -21,7 +21,7 @@ const EMPTY = {
 };
 
 export default function DealDialog({ open, onOpenChange, record, defaultContactId }) {
-  const { contacts, employees, save, logActivity } = useData();
+  const { crmContacts, employees, save, logActivity } = useData();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -33,13 +33,13 @@ export default function DealDialog({ open, onOpenChange, record, defaultContactI
       setForm({ ...EMPTY, ...record, value: String(record.value ?? ""), probability: String(record.probability ?? "") });
       return;
     }
-    const contact = contacts.find((row) => row.id === defaultContactId) || null;
+    const contact = crmContacts.find((row) => row.id === defaultContactId) || null;
     setForm({
       ...EMPTY,
-      contactId: contact?.id || contacts[0]?.id || "",
+      contactId: contact?.id || crmContacts[0]?.id || "",
       owner: employees[0] ? fullName(employees[0]) : "",
     });
-  }, [open, record, contacts, employees, defaultContactId]);
+  }, [open, record, crmContacts, employees, defaultContactId]);
 
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
@@ -63,7 +63,7 @@ export default function DealDialog({ open, onOpenChange, record, defaultContactI
       setError("Enter the deal value.");
       return;
     }
-    const contact = contacts.find((row) => row.id === form.contactId);
+    const contact = crmContacts.find((row) => row.id === form.contactId);
     setSaving(true);
     try {
       await save("crmDeals", {
@@ -100,7 +100,7 @@ export default function DealDialog({ open, onOpenChange, record, defaultContactI
             <Field label="Contact">
               <Select value={form.contactId} onChange={set("contactId")}>
                 <option value="">Select a contact</option>
-                {contacts.map((contact) => (
+                {crmContacts.map((contact) => (
                   <option key={contact.id} value={contact.id}>
                     {contact.name}
                   </option>

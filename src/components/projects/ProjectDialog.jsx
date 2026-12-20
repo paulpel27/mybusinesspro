@@ -21,7 +21,7 @@ const EMPTY = {
 };
 
 export default function ProjectDialog({ open, onOpenChange, record }) {
-  const { contacts, employees, projects, save, logActivity } = useData();
+  const { crmContacts, employees, projects, save, logActivity } = useData();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -53,7 +53,7 @@ export default function ProjectDialog({ open, onOpenChange, record }) {
       setError("Give the project a name.");
       return;
     }
-    const client = contacts.find((row) => row.id === form.clientId);
+    const client = crmContacts.find((row) => row.id === form.clientId);
     setSaving(true);
     try {
       await save("projects", {
@@ -101,7 +101,7 @@ export default function ProjectDialog({ open, onOpenChange, record }) {
             <Field label="Client">
               <Select value={form.clientId} onChange={set("clientId")}>
                 <option value="">Internal project</option>
-                {contacts.map((contact) => (
+                {crmContacts.map((contact) => (
                   <option key={contact.id} value={contact.id}>
                     {contact.name}
                   </option>
