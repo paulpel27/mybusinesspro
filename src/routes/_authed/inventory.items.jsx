@@ -44,7 +44,7 @@ function ItemsPage() {
       <PageHeader
         eyebrow="Inventory & supply"
         title="Articles"
-        description="Everything you keep in stock, with its level, reorder point, prices and supplier."
+        description="Everything you keep in stock, with its level, minimum stock level, prices and supplier."
       >
         <button type="button" onClick={() => setMovementOpen(true)} className="neo-btn px-4 py-2.5 text-sm font-semibold">
           <Boxes className="h-4 w-4" /> Movement
@@ -60,7 +60,7 @@ function ItemsPage() {
         <Stat
           label="Low stock"
           value={formatNumber(inventoryItems.filter(isLowStock).length)}
-          hint="At or below the reorder level"
+          hint="At or below the minimum level"
           icon={AlertTriangle}
           tone={inventoryItems.some(isLowStock) ? "danger" : "neutral"}
         />
@@ -114,7 +114,7 @@ function ItemsPage() {
                   <th className="pb-2 text-left font-semibold">Article</th>
                   <th className="pb-2 text-left font-semibold">Supplier</th>
                   <th className="pb-2 text-right font-semibold">Stock</th>
-                  <th className="pb-2 text-right font-semibold">Level</th>
+                  <th className="pb-2 text-right font-semibold">Min</th>
                   <th className="pb-2 text-right font-semibold">Purchase</th>
                   <th className="pb-2 text-right font-semibold">Value</th>
                   <th className="pb-2 text-right font-semibold" />

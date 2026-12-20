@@ -122,7 +122,7 @@ export default function ItemDialog({ open, onOpenChange, record }) {
                 ))}
               </Select>
             </Field>
-            <Field label="Reorder level" hint="Stock at or below this level shows up as low stock.">
+            <Field label="Minimum stock level" hint="Stock at or below this level is flagged as low on the dashboard.">
               <Input type="number" step="0.01" min="0" value={form.reorderLevel} onChange={set("reorderLevel")} />
             </Field>
             <Field label="Reorder quantity">

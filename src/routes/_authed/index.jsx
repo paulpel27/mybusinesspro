@@ -20,11 +20,12 @@ import PayrollCostChart from "@/components/dashboard/PayrollCostChart";
 import PayrollNetChart from "@/components/dashboard/PayrollNetChart";
 import PayrollFilter from "@/components/dashboard/PayrollFilter";
 import ContributionSection from "@/components/dashboard/ContributionSection";
+import LowStockSection from "@/components/dashboard/LowStockSection";
 
 export const Route = createFileRoute("/_authed/")({ component: Dashboard });
 
 function Dashboard() {
-  const { employees, payrollRuns, leaveRequests, expenses, activity, settings, ledgerAccounts, ledgerEntries, ledgerInvoices, ready } = useData();
+  const { employees, payrollRuns, leaveRequests, expenses, activity, settings, ledgerAccounts, ledgerEntries, ledgerInvoices, inventoryItems, ready } = useData();
   const [payrollFilter, setPayrollFilter] = useState("all");
 
   if (!ready) return <Loading label="Opening your workspace…" />;
@@ -83,6 +84,8 @@ function Dashboard() {
           tone={openApprovals ? "warn" : "ok"}
         />
       </div>
+
+      <LowStockSection items={inventoryItems} />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Section title="Cash flow" description="Money in and out of bank and cash, last six months.">
