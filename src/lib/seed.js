@@ -8,6 +8,19 @@ import {
 } from "@/lib/accounting";
 import { getAll, put, STORES } from "@/lib/db";
 import { nextInvoiceNumberFor } from "@/lib/invoiceNumbering";
+import {
+  CRM_ACTIVITIES,
+  CRM_CONTACTS,
+  CRM_DEALS,
+  INVENTORY_ITEMS,
+  INVENTORY_MOVEMENTS,
+  PROJECTS,
+  PROJECT_TASKS,
+  PROJECT_TIME_ENTRIES,
+  PURCHASE_ORDERS,
+  SUPPLIERS,
+  topUpNewModules,
+} from "@/lib/seedModules";
 
 const EMPLOYEES = [
   {
@@ -578,6 +591,16 @@ export function buildSeed() {
     salesItems: SALES_ITEMS.map((row) => ({ ...row })),
     quotations: QUOTATIONS.map((row) => ({ ...row })),
     contracts: CONTRACTS.map((row) => ({ ...row })),
+    crmContacts: CRM_CONTACTS.map((row) => ({ ...row })),
+    crmDeals: CRM_DEALS.map((row) => ({ ...row })),
+    crmActivities: CRM_ACTIVITIES.map((row) => ({ ...row })),
+    suppliers: SUPPLIERS.map((row) => ({ ...row })),
+    inventoryItems: INVENTORY_ITEMS.map((row) => ({ ...row })),
+    inventoryMovements: INVENTORY_MOVEMENTS.map((row) => ({ ...row })),
+    purchaseOrders: PURCHASE_ORDERS.map((row) => ({ ...row })),
+    projects: PROJECTS.map((row) => ({ ...row })),
+    projectTasks: PROJECT_TASKS.map((row) => ({ ...row })),
+    projectTimeEntries: PROJECT_TIME_ENTRIES.map((row) => ({ ...row })),
     activity: ACTIVITY.map((row) => ({ ...row })),
     settings,
   };
@@ -658,6 +681,7 @@ export async function ensureSeeded() {
     await topUpAbsences();
     await topUpAccounting();
     await topUpSales();
+    await topUpNewModules();
     return false;
   }
   const seed = buildSeed();

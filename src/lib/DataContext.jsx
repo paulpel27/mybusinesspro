@@ -17,6 +17,16 @@ const EMPTY = {
   salesItems: [],
   quotations: [],
   contracts: [],
+  crmContacts: [],
+  crmDeals: [],
+  crmActivities: [],
+  suppliers: [],
+  inventoryItems: [],
+  inventoryMovements: [],
+  purchaseOrders: [],
+  projects: [],
+  projectTasks: [],
+  projectTimeEntries: [],
   activity: [],
   settings: null,
 };
@@ -45,6 +55,16 @@ export function DataProvider({ children }) {
     next.salesItems = next.salesItems.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
     next.quotations = next.quotations.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.contracts = next.contracts.sort((a, b) => String(a.nextRunDate || "").localeCompare(String(b.nextRunDate || "")));
+    next.crmContacts = next.crmContacts.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    next.crmDeals = next.crmDeals.sort((a, b) => String(a.expectedCloseDate || "9999").localeCompare(String(b.expectedCloseDate || "9999")));
+    next.crmActivities = next.crmActivities.sort((a, b) => String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")));
+    next.suppliers = next.suppliers.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    next.inventoryItems = next.inventoryItems.sort((a, b) => String(a.sku || "").localeCompare(String(b.sku || "")));
+    next.inventoryMovements = next.inventoryMovements.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    next.purchaseOrders = next.purchaseOrders.sort((a, b) => String(b.orderDate || "").localeCompare(String(a.orderDate || "")));
+    next.projects = next.projects.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    next.projectTasks = next.projectTasks.sort((a, b) => String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")));
+    next.projectTimeEntries = next.projectTimeEntries.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     next.activity = next.activity.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     setData(next);
     return next;
@@ -151,6 +171,16 @@ export function DataProvider({ children }) {
       salesItems: data.salesItems,
       quotations: data.quotations,
       contracts: data.contracts,
+      crmContacts: data.crmContacts,
+      crmDeals: data.crmDeals,
+      crmActivities: data.crmActivities,
+      suppliers: data.suppliers,
+      inventoryItems: data.inventoryItems,
+      inventoryMovements: data.inventoryMovements,
+      purchaseOrders: data.purchaseOrders,
+      projects: data.projects,
+      projectTasks: data.projectTasks,
+      projectTimeEntries: data.projectTimeEntries,
       activity: data.activity,
       settings: data.settings,
       save,

@@ -1,7 +1,7 @@
 import { adoptWrappedKey, decryptRecord, encryptRecord, rewrapStorageKey, wrappedDataKey } from "@/lib/workspaceCrypto";
 
 const DB_NAME = "mybusiness";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 export const DATABASE_FORMAT = "mybusinesspro-database";
 
 export const STORES = [
@@ -17,6 +17,16 @@ export const STORES = [
   "salesItems",
   "quotations",
   "contracts",
+  "crmContacts",
+  "crmDeals",
+  "crmActivities",
+  "suppliers",
+  "inventoryItems",
+  "inventoryMovements",
+  "purchaseOrders",
+  "projects",
+  "projectTasks",
+  "projectTimeEntries",
   "activity",
   "settings",
 ];
