@@ -8,6 +8,7 @@ import Badge from "@/components/neo/Badge";
 import Loading from "@/components/neo/Loading";
 import EmptyState from "@/components/neo/EmptyState";
 import CostDialog from "@/components/costs/CostDialog";
+import CostTrendChart from "@/components/costs/CostTrendChart";
 import ReceiptViewer from "@/components/costs/ReceiptViewer";
 import { useData } from "@/lib/DataContext";
 import { downloadCsv } from "@/lib/csv";
@@ -21,13 +22,14 @@ import {
   costsByCategory,
   costsCsv,
   filterCosts,
+  monthlyCostSeries,
 } from "@/lib/costs";
 import { formatDate, formatEUR, formatNumber } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/costs")({ component: CostsPage });
 
 function CostsPage() {
-  const { costs, costReceipts, removeRecord, logActivity, ready } = useData();
+  const { costs, costReceipts, settings, saveSettings, removeRecord, logActivity, ready } = useData();
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
@@ -43,6 +45,12 @@ function CostsPage() {
   const byCategory = costsByCategory(filtered);
   const highest = Math.max(1, ...byCategory.map((row) => row.total));
   const receiptById = new Map(costReceipts.map((row) => [row.id, row]));
+
+  // The trend compares all costs of one year with the budget, so it ignores the
+  // category and search filters that narrow the list below.
+  const chartYear = year === "all" ? String(new Date().getFullYear()) : year;
+  const budget = Number(settings && settings.costBudgetMonthly) || 0;
+  const series = monthlyCostSeries(costs, { year: chartYear, budget });
 
   const openNew = () => {
     setEditing(null);
@@ -92,6 +100,17 @@ function CostsPage() {
           tone={summary.missingReceipts ? "warn" : "neutral"}
         />
       </div>
+
+      <Section
+        title={`Spend per month, ${chartYear}`}
+        description="All categories together, month by month, against the budget you set. Red bars are months that went over."
+      >
+        <CostTrendChart
+          series={series}
+          budget={budget}
+          onBudgetChange={(value) => saveSettings({ costBudgetMonthly: value })}
+        />
+      </Section>
 
       <Section
         title="Costs"

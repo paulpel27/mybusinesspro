@@ -103,6 +103,34 @@ export function costsByCategory(costs) {
   return rows.filter((row) => row.count > 0).sort((a, b) => b.total - a.total);
 }
 
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const round2 = (value) => Math.round(value * 100) / 100;
+
+// Twelve months of one year with the monthly budget repeated on every month, so
+// the chart can plot spend and budget on the same axis.
+export function monthlyCostSeries(costs, { year, budget = 0 } = {}) {
+  const months = MONTH_LABELS.map((label, index) => ({
+    key: `${year}-${String(index + 1).padStart(2, "0")}`,
+    label,
+    net: 0,
+    vat: 0,
+    total: 0,
+    budget: Number(budget) || 0,
+  }));
+  const byKey = new Map(months.map((month) => [month.key, month]));
+
+  costs.forEach((cost) => {
+    const month = byKey.get(String(cost.date || "").slice(0, 7));
+    if (!month) return;
+    month.net += costNet(cost);
+    month.vat += costVat(cost);
+    month.total += costTotal(cost);
+  });
+
+  return months.map((month) => ({ ...month, net: round2(month.net), vat: round2(month.vat), total: round2(month.total) }));
+}
+
 function csvCell(value) {
   const text = String(value ?? "");
   return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

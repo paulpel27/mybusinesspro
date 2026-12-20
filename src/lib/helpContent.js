@@ -175,6 +175,7 @@ export const HELP_MODULES = [
       "Supplier costs with date, category, net amount and VAT",
       "A photo of the receipt attached to each cost, kept in this browser with the record",
       "Filter by year and category, see the deductible VAT and export a CSV for your accountant",
+      "Monthly trend against the budget you set, with the months you overspent marked",
     ],
   },
   {
