@@ -1,24 +1,19 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ListChecks, Plus } from "lucide-react";
+import { Suspense, lazy, useState } from "react";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { ListChecks, Plus } from "lucide-react";
 import PageHeader from "@/components/neo/PageHeader";
 import Section from "@/components/neo/Section";
 import Stat from "@/components/neo/Stat";
-import Badge from "@/components/neo/Badge";
 import Loading from "@/components/neo/Loading";
 import EmptyState from "@/components/neo/EmptyState";
 import TaskDialog from "@/components/projects/TaskDialog";
 import { useData } from "@/lib/DataContext";
-import {
-  TASK_PRIORITIES,
-  TASK_STATUSES,
-  TASK_STATUS_ORDER,
-  isOverdueTask,
-  projectBoard,
-  tasksDueSoon,
-} from "@/lib/projects";
-import { formatDate, formatNumber } from "@/lib/format";
+import { isOverdueTask, projectBoard, tasksDueSoon } from "@/lib/projects";
+import { formatNumber } from "@/lib/format";
 import { todayIso } from "@/lib/accounting";
+
+// The drag-and-drop library only runs in the browser, so the board loads on the client.
+const KanbanBoard = lazy(() => import("@/components/projects/KanbanBoard"));
 
 export const Route = createFileRoute("/_authed/projects/tasks")({ component: TasksPage });
 
@@ -35,13 +30,13 @@ function TasksPage() {
   const board = projectBoard(rows);
   const projectName = (id) => projects.find((project) => project.id === id)?.name || "—";
 
-  const advance = async (task) => {
-    const index = TASK_STATUS_ORDER.indexOf(task.status || "todo");
-    const next = TASK_STATUS_ORDER[index + 1] || "done";
+  const moveTask = async (taskId, status) => {
+    const task = projectTasks.find((row) => row.id === taskId);
+    if (!task || (task.status || "todo") === status) return;
     await save("projectTasks", {
       ...task,
-      status: next,
-      completedAt: next === "done" ? new Date().toISOString() : null,
+      status,
+      completedAt: status === "done" ? new Date().toISOString() : null,
     });
   };
 
@@ -50,7 +45,7 @@ function TasksPage() {
       <PageHeader
         eyebrow="Project management"
         title="Task board"
-        description="Every task across all projects, grouped by status and sorted on priority."
+        description="Drag a card to another column to change its status. Every task across all projects, sorted on priority."
       >
         <select value={projectId} onChange={(event) => setProjectId(event.target.value)} className="neo-input w-auto cursor-pointer">
           <option value="all">All projects</option>
@@ -91,54 +86,18 @@ function TasksPage() {
           />
         </Section>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-4">
-          {board.map((column) => (
-            <Section key={column.status} title={column.label} description={`${column.tasks.length} task(s)`}>
-              {column.tasks.length === 0 ? (
-                <p className="py-6 text-center text-[11px] text-[color:var(--neo-ink-soft)]">Nothing here.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {column.tasks.map((task) => {
-                    const overdue = isOverdueTask(task, today);
-                    return (
-                      <li key={task.id} className="rounded-2xl neo-inset-sm p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-semibold leading-snug text-[color:var(--neo-ink)]">{task.title}</p>
-                          <Badge tone={TASK_PRIORITIES[task.priority || "medium"]?.tone || "neutral"}>
-                            {TASK_PRIORITIES[task.priority || "medium"]?.label || "Medium"}
-                          </Badge>
-                        </div>
-                        <p className="mt-1 truncate text-[10px] text-[color:var(--neo-ink-soft)]">{projectName(task.projectId)}</p>
-                        <p className={`mt-1.5 text-[10px] ${overdue ? "font-semibold text-[color:var(--neo-danger)]" : "text-[color:var(--neo-ink-soft)]"}`}>
-                          {task.dueDate ? formatDate(task.dueDate, "short") : "No due date"}
-                          {task.assignee ? ` · ${task.assignee}` : ""}
-                        </p>
-                        <div className="mt-2 flex items-center gap-1.5">
-                          {column.status !== "done" ? (
-                            <button
-                              type="button"
-                              onClick={() => advance(task)}
-                              className="neo-btn flex-1 px-2 py-1 text-[10px] font-semibold text-[color:var(--neo-accent)]"
-                            >
-                              <ArrowRight className="h-3 w-3" /> {TASK_STATUSES[TASK_STATUS_ORDER[TASK_STATUS_ORDER.indexOf(column.status) + 1] || "done"].label}
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => setEditing(task)}
-                            className="neo-btn px-2 py-1 text-[10px] font-semibold text-[color:var(--neo-ink-soft)]"
-                          >
-                            Edit
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Section>
-          ))}
-        </div>
+        <ClientOnly fallback={<Loading label="Loading board…" />}>
+          <Suspense fallback={<Loading label="Loading board…" />}>
+            <KanbanBoard
+              columns={board}
+              onMove={moveTask}
+              onEdit={setEditing}
+              projectName={projectName}
+              showProject={projectId === "all"}
+              today={today}
+            />
+          </Suspense>
+        </ClientOnly>
       )}
 
       <TaskDialog open={dialogOpen} onOpenChange={setDialogOpen} defaultProjectId={projectId === "all" ? undefined : projectId} />

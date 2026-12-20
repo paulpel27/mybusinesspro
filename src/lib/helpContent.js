@@ -333,7 +333,7 @@ export const HELP_MODULES = [
     points: [
       "Four columns: to do, in progress, review and done, sorted on priority within each column",
       "Overdue tasks are marked red and counted above the board",
-      "Advance moves a task to the next column; filter the board on a single project",
+      "Drag a card to another column to change its status; filter the board on a single project",
       "Estimated hours per task, with the assignee and due date on the card",
     ],
   },

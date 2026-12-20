@@ -98,12 +98,18 @@ export function isOverBudget(project, entries) {
   return budget > 0 && budgetSpent(project, entries) > budget;
 }
 
+// A task whose status is missing or unknown still belongs on the board, so it
+// falls back to the first column instead of disappearing from every column.
+function boardStatus(task) {
+  return TASK_STATUSES[task.status] ? task.status : "todo";
+}
+
 export function projectBoard(tasks) {
   return TASK_STATUS_ORDER.map((status) => ({
     status,
     ...TASK_STATUSES[status],
     tasks: tasks
-      .filter((task) => (task.status || "todo") === status)
+      .filter((task) => boardStatus(task) === status)
       .sort((a, b) => TASK_PRIORITY_ORDER.indexOf(a.priority || "medium") - TASK_PRIORITY_ORDER.indexOf(b.priority || "medium")),
   }));
 }
