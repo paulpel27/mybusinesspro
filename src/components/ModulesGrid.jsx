@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
+  Boxes,
   CalendarDays,
+  FolderKanban,
+  Handshake,
   Landmark,
   Receipt,
   ReceiptText,
@@ -17,6 +20,9 @@ const MODULES = [
   { to: "/leave", label: "Leave & absence", description: "Requests, balances and sickness cases.", icon: CalendarDays },
   { to: "/expenses", label: "Expenses", description: "Submit, approve and reimburse claims.", icon: ReceiptText },
   { to: "/sales", label: "Sales & invoicing", description: "Quotations, invoices and contracts.", icon: Receipt },
+  { to: "/crm", label: "CRM", description: "Contacts, deals and follow-ups.", icon: Handshake },
+  { to: "/inventory", label: "Inventory & supply", description: "Stock, suppliers and purchase orders.", icon: Boxes },
+  { to: "/projects", label: "Projects", description: "Tasks, hours and project budgets.", icon: FolderKanban },
   { to: "/accounting", label: "Accounting", description: "Ledger, purchase invoices and VAT.", icon: Landmark },
   { to: "/accounting/reports", label: "Financial reports", description: "Balance sheet and profit & loss.", icon: Scale },
 ];

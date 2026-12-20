@@ -27,8 +27,8 @@ function HelpPage() {
         description="What every screen in MyBusinessPro does, how your records are stored, and the terms this software is offered under."
       />
 
-      <Section title="Quick start" description="From an empty workspace to a complete month in four steps.">
-        <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Section title="Quick start" description="From an empty workspace to a complete month in six steps.">
+        <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {QUICK_START.map((step, index) => (
             <li key={step.title} className="neo-inset-sm p-4">
               <span className="grid h-7 w-7 place-items-center rounded-full neo-panel-sm font-heading text-xs font-semibold text-[color:var(--neo-accent)]">
