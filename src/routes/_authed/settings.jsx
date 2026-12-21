@@ -10,6 +10,7 @@ import BackupSection from "@/components/settings/BackupSection";
 import EncryptionSection from "@/components/settings/EncryptionSection";
 import LogoField from "@/components/settings/LogoField";
 import NumberingSection from "@/components/settings/NumberingSection";
+import WipeDataSection from "@/components/settings/WipeDataSection";
 import { useData } from "@/lib/DataContext";
 import { nextInvoiceNumberFor } from "@/lib/invoiceNumbering";
 
@@ -197,6 +198,8 @@ function SettingsPage() {
       </div>
 
       <EncryptionSection />
+
+      <WipeDataSection />
     </div>
   );
 }
